@@ -1660,6 +1660,7 @@ The top-level `tires` object contains named tire sets that can be referenced fro
 | Key             | Type   | Required | Description                                         |
 |-----------------|--------|----------|-----------------------------------------------------|
 | `description`   | string | no       | Human-readable name (e.g. `"Michelin PS4S 245/35R19"`) |
+| `tyre_class`    | enum   | no       | `slick`, `road`, `intermediate`, `wet`, `gravel`, `snow`, `studded`, `mud`, `offroad` (§11.5) |
 | `size_code`     | string | no       | Standard tire size notation (e.g. `"245/35R19"`)     |
 | `source`        | string | no       | Origin of data: `"measured"`, `"fitted"`, `"estimated"`, `"manufacturer"` |
 | `dimensions`    | object | no       | Tire carcass geometry (§11.2)                        |
@@ -1733,6 +1734,21 @@ The conditions at which the Pacejka coefficients were identified. Scaling factor
 | `pressure` | number | no       | Reference inflation pressure (Pa)            |
 | `speed`    | number | no       | Reference forward velocity (m/s)             |
 | `camber`   | number | no       | Reference camber angle (rad)                 |
+| `surface`  | string or object | no | The surface the coefficients were fitted on (v0.113, below) |
+
+**The surface a tyre was fitted on (v0.113).** Rig data is fitted on abrasive belts, a game's tyre to that game's road, a gravel tyre to gravel. Without knowing which, no track format can scale grip. Surfaces are described as in STJ (Standard Track JSON): factors relative to **STJ-REF**, dry clean dense asphalt, whose factors are all 1. `reference.surface` takes one of three forms:
+
+| Form | Meaning |
+|---|---|
+| `"STJ-REF"` | Fitted on STJ-REF. It is the only name. |
+| `{"stj_class": "gravel", "mf_scaling": {"LMUX": 0.76, "LMUY": 0.72}, "description": "…"}` | The fitting surface written out: its STJ class and factors (`LMUX`, `LMUY`, `LKX`, `LKY`, …). Absent factors are 1. |
+| `{"uri": "stage.stj.json", "surface": "gravel_hardpack", "description": "…"}` | A pointer to `surfaces.library.<surface>` of the STJ file at `uri`, relative to this file. The factors are that entry's `mf_scaling` as a tyre of this set's class sees it (`by_tyre_class` merged over the generic values, factor by factor). It has no `mf_scaling` of its own. A reader that cannot open the file says so and does not assume 1. |
+
+Without `reference.surface` the tyre describes STJ-REF, so every earlier file keeps its meaning.
+
+**On a track surface** with factors `λ_surface` (STJ spec §6.4), each scaling factor is `λ_eff = λ_tyre · λ_surface / λ_fitted_on`, where `λ_tyre` is `pacejka.scaling` and a factor that a side leaves out is 1 there. A tyre driven on the surface it was fitted on gets exactly the scaling it was fitted with. `tools/tire_model.py` does this (`on_surface`; `--surface file.stj.json --surface-id id`, plain JSON STJ files only).
+
+**`tyre_class`** says which per-class values of a surface apply to the set. The names are shared with STJ, which holds the master list; `schema/tyre-classes.schema.json` here is a copy of its file, and a test compares it with this schema. A new class is added in STJ first.
 
 ### 11.6 `pacejka` — Magic Formula Coefficients
 
@@ -2733,6 +2749,7 @@ This section is **optional**. It provides a standard place to record performance
 
 | Version | Changes                                                                                    |
 |---------|--------------------------------------------------------------------------------------------|
+| 0.113   | **Tyre class and fitting surface** (§11.1, §11.5), for track grip with STJ. Additive. A tyre set gains `tyre_class` (the list is shared with STJ, `schema/tyre-classes.schema.json`) and `reference.surface`: `"STJ-REF"`, the surface written out, or a pointer to a surface of an STJ file; absent means STJ-REF, so no earlier file changes meaning. `tools/tire_model.py` evaluates a tyre on an STJ surface. |
 | 0.112   | **Variants** (§29.5): top-level `variants[]`, named alternatives of the car as edits of the base (`remove`, `replace`, `set`; paths of §29.1). Applying one gives a standalone file with `_metadata.variant`; each applied variant must validate like any file. New `tools/variant_check.py` (`svj.variants`), `Vehicle.variants`, `Vehicle.apply_variant`. The MX-5 template carries two: `turbo_kit` (engine) and `high_front_roll_centre` (geometry). `_metadata.version` gains `0.112` |
 | 0.111   | **Physical consistency of the reference pose, springs, mass, brakes, bushings and aero** (§7.2.3, §7.4, §10.8, §12.6, §13.3, §24.4, §24.5). Decisions, additive; new `tools/reference_check.py` (`svj.referencecheck`, run by both validators). `reference_pose` (`condition`, `load_case`; springs must balance the sprung weight under `static_equilibrium`); the spring law `F = preload + rate (L_ref − L)` with `preload` the force at the reference pose, `free_length` informative and `installed_length` derived; the chassis remainder rule (composite minus the listed bodies is physical, inertia required on every body with mass from this version, `mass_unsprung_per_corner` derived); the hydraulic chain decides the brake bias (`proportioning`, `bias` informative); bushing defaults (axes, absent rate) and a static-sag warning; wheel spin positive forward (hinge +Z to the left) and damper signs; the LSD locking torque `preload + lock · |T_in|`; one description of aero pitch (`cpm_reference`). |
 | 0.110   | **Steering wheel and gear chain** (§8.5, §8.7, §25.4). Additive. `steering.steering_wheel` gains `position`, `column_axis`, `column_rake` and `inertia`; the angle is the right-hand rotation about the axis pointing away from the driver (positive steers right). New consistency checks `tools/steering_check.py` (mirrored as `svj.steeringcheck`, run by both validators): ratio fields, steering wheel axis and rake, steering wheel joint against the placement, the coupling against `rack_travel`, and the solved geometry against `overall_ratio` and the steering direction. The steering box (`recirculating_ball`, `worm_and_sector`) is written with a sector shaft joint, a Pitman arm and a linkage of bodies and joints (§25.4); new example `skeleton_ff_recirculating_ball`. The loop solver compares a revolute coordinate modulo 2π, so a steering wheel can be turned several revolutions. The MX-5 template and the FF skeleton gain a steering wheel body, its joint and the coupling, and their `rack_travel` is now derived from the hardpoints and `overall_ratio` |
