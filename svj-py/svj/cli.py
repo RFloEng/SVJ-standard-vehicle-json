@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> None:
 
 def _cmd_validate(args: argparse.Namespace) -> None:
     from svj.loader import load
-    from svj.validator import validate, find_schema
+    from svj.validator import validate_findings, find_schema
 
     try:
         vehicle = load(args.file, validate_on_load=False)
@@ -57,19 +57,23 @@ def _cmd_validate(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     schema_path = args.schema or find_schema(Path(args.file))
-    errors = validate(vehicle.data, schema_path=schema_path)
+    errors, warnings = validate_findings(vehicle.data, schema_path=schema_path)
 
     print(f"SVJ file: {args.file}")
     print(f"Version:  {vehicle.version}")
     print(f"Vehicle:  {vehicle.name}")
 
+    if warnings:
+        print(f"\n{len(warnings)} warning(s):")
+        for w in warnings:
+            print(f"  - {w}")
     if errors:
         print(f"\n{len(errors)} error(s):")
         for e in errors:
             print(f"  - {e}")
         sys.exit(1)
     else:
-        print("\nAll checks passed.")
+        print("\nNo errors." if warnings else "\nAll checks passed.")
 
 
 def _cmd_info(args: argparse.Namespace) -> None:

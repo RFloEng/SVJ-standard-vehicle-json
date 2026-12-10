@@ -139,7 +139,12 @@ body{background:var(--bg);color:var(--tx);font-family:'DM Sans',system-ui,sans-s
     "three/examples/jsm/controls/TransformControls.js": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/controls/TransformControls.js"
   },
   "scopes": {
-    "https://cdn.jsdelivr.net/npm/three@0.180.0/": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js" }
+    "https://cdn.jsdelivr.net/npm/three@0.180.0/": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js" },
+    "https://cdn.jsdelivr.net/npm/tinyusdz@0.9.10/": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+    }
   }
 }
 </script>
@@ -3110,28 +3115,112 @@ function loadGLTFBuffer(meshId, data, fileName, isGlb) {
   });
 }
 
-// OpenUSD (.usdz, .usdc, .usda): read with the three.js USD loader (a newer three, loaded on demand from its own scope), then rebuilt as
-// objects of the viewer's three.js, so the rest of the mesh code treats it like a glTF asset. Geometry, transforms, names, vertex colours and
-// the basic material (colour, roughness, metalness, opacity, base-colour map) are kept; anything else in the file is ignored.
-async function loadUsdBuffer(ok, data, fileName) {
-  const CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/';
-  let src;
-  try {
-    const { USDLoader } = await import(CDN + 'loaders/USDLoader.js');
-    const loader = new USDLoader();
-    let buf = data;
-    if (/\.usdz$/i.test(fileName)) {                                    // the loader reads a crate (binary) main file only when it is not zipped
-      const fflate = await import(CDN + 'libs/fflate.module.js');
-      const zip = fflate.unzipSync(new Uint8Array(data));
-      const first = Object.keys(zip).find(n => /\.(usd|usda|usdc)$/i.test(n));
-      const b = first && zip[first];
-      if (b && String.fromCharCode(...b.slice(0, 8)) === 'PXR-USDC') buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
-    }
-    src = loader.parse(buf);
-  } catch (e) {
-    showMeshToast('✕ Cannot read ' + fileName + ': ' + (e && e.message || e) + (navigator.onLine ? ' (the in-browser reader does not cover every USD feature: tools/usd2gltf.py makes a glTF preview)' : ' (the USD reader is loaded from the network)'), true);
-    return;
+// OpenUSD (.usdz, .usdc, .usda). Two readers, both loaded on demand from jsDelivr, rebuild the file as objects of the viewer's three.js, so the
+// rest of the mesh code treats it like a glTF asset: TinyUSDZ (a WebAssembly reader that handles binary crate files, scenes with many meshes and
+// embedded textures) first, then the three.js USD loader as a fallback. Kept: the prim hierarchy with transforms and names, triangle meshes with
+// normals, UVs and vertex colours, and the basic material (colour, roughness, metalness, opacity, emissive, base-colour map). Everything else in
+// the file is ignored; tools/usd2gltf.py makes a full glTF preview.
+let _tinyLoader = null;
+async function readUsdTiny(data, fileName) {
+  const B = 'https://cdn.jsdelivr.net/npm/tinyusdz@0.9.10/';
+  if (!_tinyLoader) {
+    const { TinyUSDZLoader } = await import(B + 'TinyUSDZLoader.js');
+    const l = new TinyUSDZLoader();
+    await l.init({ useZstdCompressedWasm: false });
+    _tinyLoader = l;
   }
+  const buf = typeof data === 'string' ? new TextEncoder().encode(data).buffer : data;
+  const sc = await new Promise((res, rej) => { try { _tinyLoader.parse(buf, fileName, res, rej); } catch (e) { rej(e); } });
+  const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+  const texCache = new Map(), matCache = new Map();
+  const getTex = async id => {
+    if (id == null || id < 0) return null;
+    if (texCache.has(id)) return texCache.get(id);
+    let out = null;
+    try {
+      const t = sc.getTexture(id), im = sc.getImageCopy(t.textureImageId);
+      const ext = String(im.uri || '').split('.').pop().toLowerCase();
+      if (im.data && im.data.length && !im.decoded && MIME[ext]) {
+        const bmp = await createImageBitmap(new Blob([im.data], { type: MIME[ext] }), { imageOrientation: 'flipY' });
+        out = new THREE.Texture(bmp);
+        out.flipY = false; out.wrapS = THREE.RepeatWrapping; out.wrapT = THREE.RepeatWrapping; out.encoding = THREE.sRGBEncoding; out.needsUpdate = true;
+      }
+    } catch (e) { out = null; }
+    texCache.set(id, out);
+    return out;
+  };
+  const getMat = async (id, hasColors) => {
+    const key = id + ':' + hasColors;
+    if (matCache.has(key)) return matCache.get(key);
+    let sh = {};
+    if (id != null && id >= 0) {
+      try { const m = sc.getMaterial(id); sh = (JSON.parse(typeof m.data === 'string' ? m.data : '{}').surfaceShader) || {}; } catch (e) { sh = {}; }
+    }
+    const d = Array.isArray(sh.diffuseColor) ? sh.diffuseColor : [0.6, 0.6, 0.6], op = typeof sh.opacity === 'number' ? sh.opacity : 1;
+    const map = await getTex(sh.diffuseColorTextureId);
+    const mat = new THREE.MeshStandardMaterial({
+      color: map ? 0xffffff : new THREE.Color(d[0], d[1], d[2]), roughness: typeof sh.roughness === 'number' ? sh.roughness : 0.6,
+      metalness: typeof sh.metallic === 'number' ? sh.metallic : 0, opacity: op, transparent: op < 1, side: THREE.DoubleSide,
+      vertexColors: hasColors && !map
+    });
+    if (Array.isArray(sh.emissiveColor)) mat.emissive = new THREE.Color(sh.emissiveColor[0], sh.emissiveColor[1], sh.emissiveColor[2]);
+    if (map) mat.map = map;
+    matCache.set(key, mat);
+    return mat;
+  };
+  const geometry = m => {
+    const G = new THREE.BufferGeometry(), pts = Float32Array.from(m.points), nv = pts.length / 3;
+    G.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+    const counts = m.faceVertexCounts, idx = m.faceVertexIndices;
+    let tri = Uint32Array.from(idx), sum = 0;
+    if (counts) for (let i = 0; i < counts.length; i++) sum += counts[i];
+    if (counts && tri.length === sum && counts.some(c => c !== 3)) {            // polygons: fan-triangulate (a triangulated mesh keeps its indices)
+      const out = []; let o = 0;
+      for (let i = 0; i < counts.length; i++) { const c = counts[i]; for (let k = 1; k < c - 1; k++) out.push(tri[o], tri[o + k], tri[o + k + 1]); o += c; }
+      tri = Uint32Array.from(out);
+    }
+    G.setIndex(new THREE.BufferAttribute(tri, 1));
+    const nm = m.normals;
+    if (nm && nm.length === pts.length) {
+      const f = m.normalsFormat;
+      G.setAttribute('normal', f === 'snorm8' ? new THREE.BufferAttribute(Int8Array.from(nm), 3, true)
+        : f === 'snorm16' ? new THREE.BufferAttribute(Int16Array.from(nm), 3, true) : new THREE.BufferAttribute(Float32Array.from(nm), 3));
+    } else G.computeVertexNormals();
+    let uv = m.texcoords || (m.uvSets && Object.values(m.uvSets)[0]);
+    if (uv && uv.data) uv = uv.data;
+    if (uv && uv.length === nv * 2) G.setAttribute('uv', new THREE.BufferAttribute(Float32Array.from(uv), 2));
+    const vc = m.vertexColors;
+    if (vc && vc.length === pts.length) G.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(vc), 3));
+    return G;
+  };
+  const build = async n => {
+    let o;
+    if (n.nodeType === 'mesh' && n.contentId >= 0) {
+      const m = sc.getMesh(n.contentId);
+      const G = geometry(m);
+      o = new THREE.Mesh(G, await getMat(m.materialId, !!G.attributes.color));
+    } else o = new THREE.Group();
+    o.name = n.primName || '';
+    if (n.localMatrix && n.localMatrix.length === 16) new THREE.Matrix4().fromArray(n.localMatrix).decompose(o.position, o.quaternion, o.scale);
+    for (const c of (n.children || [])) o.add(await build(c));
+    return o;
+  };
+  return await build(sc.getDefaultRootNode());
+}
+
+async function readUsdThree(data, fileName) {
+  const CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/';
+  const { USDLoader } = await import(CDN + 'loaders/USDLoader.js');
+  const loader = new USDLoader();
+  let buf = data;
+  if (/\.usdz$/i.test(fileName) && typeof data !== 'string') {         // the loader reads a crate (binary) main file only when it is not zipped
+    const fflate = await import(CDN + 'libs/fflate.module.js');
+    const zip = fflate.unzipSync(new Uint8Array(data));
+    const first = Object.keys(zip).find(n => /\.(usd|usda|usdc)$/i.test(n));
+    const b = first && zip[first];
+    if (b && String.fromCharCode(...b.slice(0, 8)) === 'PXR-USDC') buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+  }
+  const src = loader.parse(buf);
   const textures = new Map();
   const tex = (t, srgb) => {
     if (!t || !t.image) return null;
@@ -3149,7 +3238,19 @@ async function loadUsdBuffer(ok, data, fileName) {
       const g = o.geometry, G = new THREE.BufferGeometry();
       for (const k of ['position', 'normal', 'uv', 'color']) {
         const a = g.attributes[k];
-        if (a) G.setAttribute(k, new THREE.BufferAttribute(a.array.slice(), a.itemSize));
+        if (!a) continue;
+        if (!a.isInterleavedBufferAttribute && a.array instanceof Float32Array && !a.normalized) {
+          G.setAttribute(k, new THREE.BufferAttribute(a.array.slice(), a.itemSize));
+        } else {                                                      // interleaved or normalized integers: read through the accessors
+          const sz = a.itemSize, arr = new Float32Array(a.count * sz);
+          for (let i = 0; i < a.count; i++) {
+            arr[i * sz] = a.getX(i);
+            if (sz > 1) arr[i * sz + 1] = a.getY(i);
+            if (sz > 2) arr[i * sz + 2] = a.getZ(i);
+            if (sz > 3) arr[i * sz + 3] = a.getW(i);
+          }
+          G.setAttribute(k, new THREE.BufferAttribute(arr, sz));
+        }
       }
       if (g.index) G.setIndex(new THREE.BufferAttribute(g.index.array.slice(), 1));
       (g.groups || []).forEach(gr => G.addGroup(gr.start, gr.count, gr.materialIndex));
@@ -3175,10 +3276,34 @@ async function loadUsdBuffer(ok, data, fileName) {
     (o.children || []).forEach(c => n.add(conv(c)));
     return n;
   };
-  const model = conv(src);
+  return conv(src);
+}
+
+async function loadUsdBuffer(ok, data, fileName) {
+  const meshes = o => { let n = 0; o.traverse(x => { if (x.isMesh) n++; }); return n; };
+  const why = [];
+  let model = null;
+  for (const [name, reader] of [['TinyUSDZ', readUsdTiny], ['three.js USD loader', readUsdThree]]) {
+    try {
+      const m = await reader(data, fileName);
+      if (m && meshes(m)) { model = m; break; }
+      why.push(name + ': no meshes found');
+    } catch (e) {
+      console.error('[SVJ viewer] USD reader failed:', name, fileName, e);
+      why.push(name + ': ' + (e && e.message || e));
+    }
+  }
+  if (!model) {
+    showMeshToast('✕ Cannot read ' + fileName + ' (' + why.join('; ') + ')' + (navigator.onLine ? '. tools/usd2gltf.py makes a glTF preview' : '. The USD readers are loaded from the network'), true);
+    return;
+  }
   const assoc = new Map(); let i = 0;
   model.traverse(o => assoc.set(o, { type: 'nodes', index: i++ }));
-  ok({ scene: model, parser: { json: { nodes: [] }, associations: assoc } });
+  try { ok({ scene: model, parser: { json: { nodes: [] }, associations: assoc } }); }
+  catch (e) {
+    console.error('[SVJ viewer] USD placement failed', fileName, e);
+    showMeshToast('✕ ' + fileName + ': ' + (e && e.message || e), true);
+  }
 }
 
 function handleGLBFile(file) {
@@ -3193,7 +3318,7 @@ function handleGLBFile(file) {
   }
   const isGlb = /\.(glb|usdz|usdc)$/i.test(file.name);
   (isGlb ? file.arrayBuffer() : file.text()).then(data => loadGLTFBuffer(meshId, data, file.name, isGlb))
-    .catch(() => showMeshToast('✕ Failed to read ' + file.name, true));
+    .catch(e => { console.error('[SVJ viewer] mesh load failed', file.name, e); showMeshToast('✕ Failed to read ' + file.name + (e && e.message ? ': ' + e.message : ''), true); });
 }
 
 window.clearAllMeshes = function clearAllMeshes() {
@@ -3217,7 +3342,8 @@ function showMeshToast(msg, isError = false) {
   t.textContent = msg;
   t.style.opacity = '1';
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2800);
+  t._timer = setTimeout(() => { t.style.opacity = '0'; }, isError ? 15000 : 2800);
+  if (isError) console.error('[SVJ viewer] ' + msg);
 }
 
 const isUsdAsset = m => !!m && (m.format === 'usd' || /\.(usd|usda|usdc|usdz)$/i.test(m.uri || ''));      // spec 22.10: shown through its glTF `preview` (22.10, v0.106)

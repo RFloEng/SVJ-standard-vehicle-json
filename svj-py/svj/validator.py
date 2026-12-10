@@ -25,6 +25,47 @@ from svj.multibody import check as multibody_check
 from svj.vehicle import STATION_RE
 
 
+def validate_findings(
+    data: dict[str, Any],
+    schema_path: str | Path | None = None,
+    schema: dict | None = None,
+) -> tuple[list[str], list[str]]:
+    """Validate an SVJ document and keep errors apart from warnings.
+
+    Errors are schema violations and the errors the check modules report (the same
+    split tools/validate.py prints as ERROR and WARN). Everything else is a warning.
+
+    Args:
+        data: Parsed SVJ dict.
+        schema_path: Path to svj.schema.json. If None, only consistency checks run.
+        schema: Pre-loaded schema dict. Takes precedence over schema_path.
+
+    Returns:
+        (errors, warnings). An empty errors list means the file is valid.
+    """
+    errors: list[str] = []
+
+    # Schema validation
+    if schema is None and schema_path is not None:
+        schema_path = Path(schema_path)
+        if schema_path.exists():
+            with open(schema_path, encoding="utf-8") as f:
+                schema = json.load(f)
+
+    if schema is not None:
+        errors.extend(_schema_validate(data, schema))
+
+    # Consistency checks
+    try:
+        c_errors, c_warnings = _consistency_checks(data)
+    except (TypeError, AttributeError, KeyError, ValueError, IndexError) as e:
+        if not errors:
+            raise                       # a valid file must not crash a check: that is a bug in the check
+        return errors, [f"consistency: the cross-field checks were skipped, the data does not follow the schema ({type(e).__name__}: {e})"]
+    errors.extend(c_errors)
+    return errors, c_warnings
+
+
 def validate(
     data: dict[str, Any],
     schema_path: str | Path | None = None,
@@ -38,36 +79,28 @@ def validate(
         schema: Pre-loaded schema dict. Takes precedence over schema_path.
 
     Returns:
-        List of error/warning strings. Empty list = valid.
+        List of error and warning strings together. Empty list = nothing to report.
+        Use validate_findings() to get them apart.
     """
-    errors = []
+    errors, warnings = validate_findings(data, schema_path=schema_path, schema=schema)
+    return errors + warnings
 
-    # Schema validation
-    if schema is None and schema_path is not None:
-        schema_path = Path(schema_path)
-        if schema_path.exists():
-            with open(schema_path) as f:
-                schema = json.load(f)
 
-    if schema is not None:
-        errors.extend(_schema_validate(data, schema))
-
-    # Consistency checks
-    errors.extend(_consistency_checks(data))
-
-    return errors
+def bundled_schema_path() -> Path:
+    """The copy of svj.schema.json shipped inside the package."""
+    return Path(__file__).resolve().parent / "svj.schema.json"
 
 
 def find_schema(near_path: Path | None = None) -> Path | None:
-    """Try to locate svj.schema.json near a file or in common locations."""
-    if near_path is None:
-        return None
-
-    candidates = [
-        near_path.parent / "svj.schema.json",
-        near_path.parent.parent / "schema" / "svj.schema.json",
-        near_path.parent / "schema" / "svj.schema.json",
-    ]
+    """Locate svj.schema.json near a file, else the copy shipped inside the package."""
+    candidates = []
+    if near_path is not None:
+        candidates = [
+            near_path.parent / "svj.schema.json",
+            near_path.parent.parent / "schema" / "svj.schema.json",
+            near_path.parent / "schema" / "svj.schema.json",
+        ]
+    candidates.append(bundled_schema_path())          # last resort: the copy inside the package
     for c in candidates:
         if c.exists():
             return c
@@ -89,9 +122,10 @@ def _schema_validate(data: dict, schema: dict) -> list[str]:
     return errors
 
 
-def _consistency_checks(data: dict) -> list[str]:
-    """Cross-field consistency checks beyond what the schema can express."""
-    warnings = []
+def _consistency_checks(data: dict) -> tuple[list[str], list[str]]:
+    """Cross-field consistency checks beyond what the schema can express. Returns (errors, warnings)."""
+    errors: list[str] = []
+    warnings: list[str] = []
 
     chassis = data.get("chassis", {})
 
@@ -182,45 +216,54 @@ def _consistency_checks(data: dict) -> list[str]:
 
     # ── Multi-axle cross-references (spec §23.7) ──
     ma_errors, _ma_warnings = multiaxle_check(data)
-    warnings.extend(f"multi-axle: {e}" for e in ma_errors)
+    errors.extend(f"multi-axle: {e}" for e in ma_errors)
 
     # ── Differential control (spec §10.6.1, §10.8.1) ──
     dt_errors, dt_warnings = drivetrain_check(data)
-    warnings.extend(f"drivetrain: {e}" for e in dt_errors + dt_warnings)
+    errors.extend(f"drivetrain: {e}" for e in dt_errors)
+    warnings.extend(f"drivetrain: {e}" for e in dt_warnings)
 
     # ── Multibody topology cross-references ──
     mb_errors, mb_warnings = multibody_check(data)
-    warnings.extend(f"multibody: {e}" for e in mb_errors + mb_warnings)
+    errors.extend(f"multibody: {e}" for e in mb_errors)
+    warnings.extend(f"multibody: {e}" for e in mb_warnings)
 
     # ── Engine declaration (spec §10.3.2) ──
     en_errors, en_warnings = engine_check(data)
-    warnings.extend(f"engine: {e}" for e in en_errors + en_warnings)
+    errors.extend(f"engine: {e}" for e in en_errors)
+    warnings.extend(f"engine: {e}" for e in en_warnings)
 
     # ── Part-load engine torque, shift points, torque converter (spec §10.3.6) ──
     warnings.extend(frame_findings(data))
     pw_errors, pw_warnings = powertrain_check(data)
-    warnings.extend(f"powertrain: {e}" for e in pw_errors + pw_warnings)
+    errors.extend(f"powertrain: {e}" for e in pw_errors)
+    warnings.extend(f"powertrain: {e}" for e in pw_warnings)
 
     # ── Steering: ratios, steering wheel placement, the wheel -> gear chain (spec §8.7) ──
     sg_errors, sg_warnings = steering_check(data)
-    warnings.extend(sg_errors + sg_warnings)
+    errors.extend(sg_errors)
+    warnings.extend(sg_warnings)
 
     # ── Reference pose, springs, mass properties, brakes, bushings, aero ──
     rf_errors, _rf_warnings = reference_check(data)          # the findings of the warning kind are in tools/validate.py; a library load stops on errors only
-    warnings.extend(rf_errors)
+    errors.extend(rf_errors)
 
     # ── Movable parts (spec §24) ──
     ct_errors, ct_warnings = constraints_check(data)
-    warnings.extend(f"constraints: {e}" for e in ct_errors + ct_warnings)
+    errors.extend(f"constraints: {e}" for e in ct_errors)
+    warnings.extend(f"constraints: {e}" for e in ct_warnings)
     su_errors, su_warnings = setups_check(data)
-    warnings.extend(f"setups: {e}" for e in su_errors + su_warnings)
+    errors.extend(f"setups: {e}" for e in su_errors)
+    warnings.extend(f"setups: {e}" for e in su_warnings)
     va_errors, va_warnings = variants_check(data)
-    warnings.extend(f"variants: {e}" for e in va_errors + va_warnings)
+    errors.extend(f"variants: {e}" for e in va_errors)
+    warnings.extend(f"variants: {e}" for e in va_warnings)
 
     # ── Attachments: interfaces (spec §27) ──
     if data.get("interfaces"):
         from svj.assemble import check_interfaces
         i_errors, i_warnings = check_interfaces(data)
-        warnings.extend(f"interfaces: {e}" for e in i_errors + i_warnings)
+        errors.extend(f"interfaces: {e}" for e in i_errors)
+        warnings.extend(f"interfaces: {e}" for e in i_warnings)
 
-    return warnings
+    return errors, warnings
