@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from svj.vehicle import Vehicle
-from svj.validator import validate, find_schema
+from svj.validator import validate_findings, find_schema
 
 
 def load(path: str | Path, *, resolve_refs: bool = True, validate_on_load: bool = True) -> Vehicle:
@@ -22,7 +22,9 @@ def load(path: str | Path, *, resolve_refs: bool = True, validate_on_load: bool 
     Args:
         path: Path to the .svj.json file.
         resolve_refs: If True, resolve all $ref entries to inline data.
-        validate_on_load: If True, run schema validation after loading.
+        validate_on_load: If True, validate after loading: the schema (the copy next to the
+            file if there is one, else the copy shipped with the package) and the consistency
+            checks. Errors raise; warnings are kept in ``vehicle.warnings``.
 
     Returns:
         A Vehicle instance wrapping the parsed data.
@@ -34,7 +36,7 @@ def load(path: str | Path, *, resolve_refs: bool = True, validate_on_load: bool 
         svj.errors.SVJRefError: If a $ref cannot be resolved or is circular.
     """
     path = Path(path)
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         data = json.load(f)
 
     if resolve_refs:
@@ -43,12 +45,11 @@ def load(path: str | Path, *, resolve_refs: bool = True, validate_on_load: bool 
     vehicle = Vehicle(data, source_path=path)
 
     if validate_on_load:
-        schema_path = _find_schema_near(path)
-        if schema_path:
-            errors = validate(data, schema_path=schema_path)
-            if errors:
-                from svj.errors import SVJValidationError
-                raise SVJValidationError(errors)
+        errors, warnings = validate_findings(data, schema_path=_find_schema_near(path))
+        if errors:
+            from svj.errors import SVJValidationError
+            raise SVJValidationError(errors)
+        vehicle.warnings = warnings
 
     return vehicle
 
@@ -60,7 +61,8 @@ def loads(text: str, *, validate_on_load: bool = False) -> Vehicle:
 
     Args:
         text: JSON string containing an SVJ document.
-        validate_on_load: If True, run schema validation.
+        validate_on_load: If True, validate against the schema shipped with the package and
+            run the consistency checks. Errors raise; warnings are kept in ``vehicle.warnings``.
 
     Returns:
         A Vehicle instance.
@@ -69,10 +71,11 @@ def loads(text: str, *, validate_on_load: bool = False) -> Vehicle:
     vehicle = Vehicle(data)
 
     if validate_on_load:
-        errors = validate(data)
+        errors, warnings = validate_findings(data, schema_path=find_schema())
         if errors:
             from svj.errors import SVJValidationError
             raise SVJValidationError(errors)
+        vehicle.warnings = warnings
 
     return vehicle
 
@@ -104,7 +107,7 @@ def _resolve_refs(
                 raise SVJRefError(f"$ref target not found: {ref_path}")
 
             seen_copy = seen | {ref_key}
-            with open(ref_path) as f:
+            with open(ref_path, encoding="utf-8") as f:
                 ref_data = json.load(f)
 
             return _resolve_refs(ref_data, base_dir=ref_path.parent, seen=seen_copy)
@@ -118,13 +121,5 @@ def _resolve_refs(
 
 
 def _find_schema_near(file_path: Path) -> Path | None:
-    """Try to locate the SVJ schema relative to the loaded file."""
-    candidates = [
-        file_path.parent / "svj.schema.json",
-        file_path.parent.parent / "schema" / "svj.schema.json",
-        file_path.parent / "schema" / "svj.schema.json",
-    ]
-    for c in candidates:
-        if c.exists():
-            return c
-    return None
+    """Locate the SVJ schema next to the loaded file, else the copy shipped with the package."""
+    return find_schema(file_path)

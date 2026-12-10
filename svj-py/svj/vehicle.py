@@ -54,6 +54,7 @@ class Vehicle:
     def __init__(self, data: dict[str, Any], source_path: Path | None = None):
         self.data = data
         self.source_path = source_path
+        self.warnings: list[str] = []      # filled by load()/loads() when validate_on_load is on
 
     # ── Metadata ──────────────────────────────────────────────────────
 
@@ -650,7 +651,7 @@ class Vehicle:
     def save(self, path: str | Path, indent: int = 2) -> None:
         """Write the vehicle to a .svj.json file."""
         path = Path(path)
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(self.data, f, indent=indent, ensure_ascii=False)
             f.write("\n")
 

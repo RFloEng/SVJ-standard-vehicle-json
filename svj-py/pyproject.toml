@@ -40,5 +40,8 @@ svj = "svj.cli:main"
 [tool.setuptools.packages.find]
 where = ["."]
 
+[tool.setuptools.package-data]
+svj = ["svj.schema.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
