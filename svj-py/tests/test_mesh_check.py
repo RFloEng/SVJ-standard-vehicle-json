@@ -165,7 +165,8 @@ def test_group_node_uses_its_children_and_transforms(tmp_path):
          "nodes": [{"name": "SVJ::wheel::wheel_fl", "translation": [0.0, -0.8, -0.3], "children": [1]}, {"name": "rim", "mesh": m}],
          "scenes": [{"nodes": [0]}]}
     boxes = mc.node_boxes(g)
-    assert boxes[0] == pytest.approx(([-0.3, -0.92, -0.6], [0.3, -0.68, 0.0])) or boxes[0] == ([-0.3, -0.92, -0.6], [0.3, -0.68, 0.0])
+    lo, hi = boxes[0]
+    assert list(lo) == pytest.approx([-0.3, -0.92, -0.6]) and list(hi) == pytest.approx([0.3, -0.68, 0.0])
     # a rotation about x by 90 degrees swaps the y and z extents
     g["nodes"][0]["rotation"] = [0.7071068, 0, 0, 0.7071068]
     lo, hi = mc.node_boxes(g)[0]
