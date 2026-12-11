@@ -2332,7 +2332,7 @@ def attach_meshes(doc, data, V, stations, shift, rep, mesh_dir, asset_name):
     doc["_metadata"]["physics_frame"] = "ISO_8855"
     doc["x_chrono"]["meshes"] = {"chassis": kept["chassis"], "rim": kept["rim"], "tire": kept["tire"],
                                  "note": "Chrono mesh files as named in the Chrono JSON; the right-side rim and tyre are rotated pi about the spindle Z axis (ChWheel.cpp, ChTire.cpp)"}
-    rep.add("converted", "mesh", f"{len(meshes)} OBJ mesh(es) -> {entry["uri"]}: vertices mapped to glTF axes, each mesh placed by a node transform (chassis at the chassis "
+    rep.add("converted", "mesh", f"{len(meshes)} OBJ mesh(es) -> {entry['uri']}: vertices mapped to glTF axes, each mesh placed by a node transform (chassis at the chassis "
                                  "frame, rim and tyre at the spindle; right side rotated pi about the spindle Z axis as Chrono does); materials keep the diffuse colour")
     if textured:
         rep.add("lost", "mesh", "texture maps (map_Kd ...) of the materials are not carried, only the diffuse colour; UV coordinates are dropped: " + ", ".join(sorted(set(textured))))

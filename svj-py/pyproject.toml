@@ -32,6 +32,7 @@ dependencies = [
 dev = [
     "pytest>=7.0",
     "pytest-cov",
+    "usd-core",                     # pxr: the OpenUSD tests (converters, viewer assets)
 ]
 
 [project.scripts]
