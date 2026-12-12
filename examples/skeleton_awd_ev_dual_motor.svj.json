@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.109",
+    "version": "0.113",
     "description": "Skeleton: AWD BEV with dual motors — double wishbone all corners.",
     "coordinate_system": "ISO_8855",
     "units": "SI",
@@ -63,7 +63,16 @@
               0.33
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.08,
+          "Iyy": 0.08,
+          "Izz": 0.08,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upper_wishbone_fl",
@@ -79,7 +88,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.upper_ball_joint"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.025,
+          "Iyy": 0.025,
+          "Izz": 0.025,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_wishbone_fl",
@@ -95,7 +113,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.lower_ball_joint"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.032,
+          "Iyy": 0.032,
+          "Izz": 0.032,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_fr",
@@ -130,7 +157,16 @@
               0.33
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.08,
+          "Iyy": 0.08,
+          "Izz": 0.08,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upper_wishbone_fr",
@@ -146,7 +182,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.upper_ball_joint"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.025,
+          "Iyy": 0.025,
+          "Izz": 0.025,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_wishbone_fr",
@@ -162,7 +207,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.lower_ball_joint"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.032,
+          "Iyy": 0.032,
+          "Izz": 0.032,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_rl",
@@ -197,7 +251,16 @@
               0.33
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.08,
+          "Iyy": 0.08,
+          "Izz": 0.08,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upper_wishbone_rl",
@@ -213,7 +276,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.upper_ball_joint"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.025,
+          "Iyy": 0.025,
+          "Izz": 0.025,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_wishbone_rl",
@@ -229,7 +301,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.lower_ball_joint"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.032,
+          "Iyy": 0.032,
+          "Izz": 0.032,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_rr",
@@ -264,7 +345,16 @@
               0.33
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.08,
+          "Iyy": 0.08,
+          "Izz": 0.08,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upper_wishbone_rr",
@@ -280,7 +370,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.upper_ball_joint"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.025,
+          "Iyy": 0.025,
+          "Izz": 0.025,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_wishbone_rr",
@@ -296,7 +395,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.lower_ball_joint"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.032,
+          "Iyy": 0.032,
+          "Izz": 0.032,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_fl",
@@ -498,8 +606,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_fl",
@@ -512,8 +620,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -835,8 +943,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_fr",
@@ -849,8 +957,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1172,8 +1280,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_rl",
@@ -1186,8 +1294,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1509,8 +1617,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_rr",
@@ -1523,8 +1631,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true

@@ -104,6 +104,8 @@ def test_unloaded_reference_pose_is_not_asked_to_balance():
 # ── mass ──────────────────────────────────────────────────────────────────────
 def test_inertia_required_from_v0_111():
     d = load(FF)
+    for b in d["chassis"]["mass_bodies"]:
+        b.pop("inertia", None)
     d["_metadata"]["version"] = "0.111"
     errors, _ = check(d)
     assert any("have no inertia" in e for e in errors)

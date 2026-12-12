@@ -30,6 +30,7 @@ tools/variant_check.py                  Variants: alternative engines, parts, ge
 tools/mesh_check.py                     Mesh-side binding checks for glTF and OpenUSD assets, run by integrity_check.py --meshes (§22.9)
 tools/gltf2usd.py, tools/usd2gltf.py    GLB to OpenUSD converter, and OpenUSD to GLB preview copy for the viewer (§22.10; need usd-core)
 tools/tire_model.py                     Magic Formula evaluator: Fx, Fy, Mz, My, characteristics (§11.13)
+tools/upgrade.py                       Pre-v0.111 files -> current spec version
 tools/migrate_suspension.py, suspension_view.py, anti_roll_bar.py, leaf_pack.py, torsion_beam.py   Unified-suspension migration and component builders (§25)
 tools/validate_override.py              Override resolution + validation (v0.98)
 tools/integrity_check.py                glTF visual binding checks (v0.99.2)

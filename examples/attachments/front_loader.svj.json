@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.109",
+    "version": "0.113",
     "coordinate_system": "ISO_8855",
     "units": "SI",
     "description": "Skeleton front loader as an attachment: boom, bucket and two cylinders, with its mounting frame as the chassis. Origin at the boom hinge on the mounting frame. Fits any host with a loader_mount interface. Illustrative geometry and masses."

@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.109",
+    "version": "0.113",
     "description": "Citroën 2CV6 (1979) — trailing arm front and rear with interconnected horizontal coil springs.",
     "coordinate_system": "ISO_8855",
     "units": "SI",
@@ -57,7 +57,16 @@
               0.12
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.06,
+          "Iyy": 0.06,
+          "Izz": 0.06,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "leading_arm_fl",
@@ -74,7 +83,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.055,
+          "Iyy": 0.055,
+          "Izz": 0.055,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_fr",
@@ -102,7 +120,16 @@
               0.12
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.06,
+          "Iyy": 0.06,
+          "Izz": 0.06,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "leading_arm_fr",
@@ -119,7 +146,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.055,
+          "Iyy": 0.055,
+          "Izz": 0.055,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_rl",
@@ -147,7 +183,16 @@
               0.12
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.05,
+          "Iyy": 0.05,
+          "Izz": 0.05,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "trailing_arm_rl",
@@ -164,7 +209,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.055,
+          "Iyy": 0.055,
+          "Izz": 0.055,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_rr",
@@ -192,7 +246,16 @@
               0.12
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.05,
+          "Iyy": 0.05,
+          "Izz": 0.05,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "trailing_arm_rr",
@@ -209,7 +272,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.055,
+          "Iyy": 0.055,
+          "Izz": 0.055,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_fl",
@@ -380,8 +452,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_fl",
@@ -394,8 +466,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -615,8 +687,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_fr",
@@ -629,8 +701,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -850,8 +922,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_rl",
@@ -864,8 +936,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1085,8 +1157,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_rr",
@@ -1099,8 +1171,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
