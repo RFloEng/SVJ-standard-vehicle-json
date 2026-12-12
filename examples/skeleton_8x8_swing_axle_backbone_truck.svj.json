@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.109",
+    "version": "0.113",
     "description": "8x8 off-road truck skeleton in the backbone-tube layout: swing half-axles on every station, two mechanically linked steered front axles, rear tandem half-axles sharing one longitudinal leaf spring per side.",
     "coordinate_system": "ISO_8855",
     "units": "SI",
@@ -88,7 +88,16 @@
           1.015,
           0.62
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 10.799495,
+          "Iyy": 16.87999,
+          "Izz": 10.799495,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "swing_arm_a1l",
@@ -104,7 +113,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 1.8,
+          "Iyy": 1.8,
+          "Izz": 1.8,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a1r",
@@ -153,7 +171,16 @@
           -1.015,
           0.62
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 10.799495,
+          "Iyy": 16.87999,
+          "Izz": 10.799495,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "swing_arm_a1r",
@@ -169,7 +196,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 1.8,
+          "Iyy": 1.8,
+          "Izz": 1.8,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a2l",
@@ -218,7 +254,16 @@
           1.015,
           0.62
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 10.799495,
+          "Iyy": 16.87999,
+          "Izz": 10.799495,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "swing_arm_a2l",
@@ -234,7 +279,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 1.8,
+          "Iyy": 1.8,
+          "Izz": 1.8,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a2r",
@@ -283,7 +337,16 @@
           -1.015,
           0.62
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 10.799495,
+          "Iyy": 16.87999,
+          "Izz": 10.799495,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "swing_arm_a2r",
@@ -299,7 +362,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 1.8,
+          "Iyy": 1.8,
+          "Izz": 1.8,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a3l",
@@ -341,7 +413,16 @@
           1.015,
           0.62
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 10.799495,
+          "Iyy": 16.87999,
+          "Izz": 10.799495,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "swing_arm_a3l",
@@ -357,7 +438,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 1.8,
+          "Iyy": 1.8,
+          "Izz": 1.8,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a3r",
@@ -399,7 +489,16 @@
           -1.015,
           0.62
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 10.799495,
+          "Iyy": 16.87999,
+          "Izz": 10.799495,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "swing_arm_a3r",
@@ -415,7 +514,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 1.8,
+          "Iyy": 1.8,
+          "Izz": 1.8,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a4l",
@@ -457,7 +565,16 @@
           1.015,
           0.62
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 10.799495,
+          "Iyy": 16.87999,
+          "Izz": 10.799495,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "swing_arm_a4l",
@@ -473,7 +590,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 1.8,
+          "Iyy": 1.8,
+          "Izz": 1.8,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a4r",
@@ -515,7 +641,16 @@
           -1.015,
           0.62
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 10.799495,
+          "Iyy": 16.87999,
+          "Izz": 10.799495,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "swing_arm_a4r",
@@ -531,7 +666,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 1.8,
+          "Iyy": 1.8,
+          "Izz": 1.8,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       }
     ]
   },
@@ -902,8 +1046,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1l",
@@ -916,8 +1060,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1093,8 +1237,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1r",
@@ -1107,8 +1251,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1284,8 +1428,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2l",
@@ -1298,8 +1442,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1475,8 +1619,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2r",
@@ -1489,8 +1633,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1666,8 +1810,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a3l",
@@ -1680,8 +1824,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1819,8 +1963,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a3r",
@@ -1833,8 +1977,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1972,8 +2116,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a4l",
@@ -1986,8 +2130,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -2125,8 +2269,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a4r",
@@ -2139,8 +2283,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true

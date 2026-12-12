@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.109",
+    "version": "0.113",
     "description": "6x6 special off-road vehicle skeleton — portal beam axles with hub reduction, hydropneumatic struts, front roll interconnection and per-side pitch interconnection across the rear tandem.",
     "coordinate_system": "ISO_8855",
     "units": "SI",
@@ -112,7 +112,16 @@
           "portal_drop": 0.14,
           "hub_reduction_ratio": 1.95
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 120.4125,
+          "Iyy": 8.55,
+          "Izz": 120.4125,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a1l",
@@ -125,7 +134,16 @@
           0.975,
           0.55
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 7.238449,
+          "Iyy": 11.686147,
+          "Izz": 7.238449,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_torque_rod_a1l",
@@ -170,7 +188,16 @@
           -0.975,
           0.55
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 7.238449,
+          "Iyy": 11.686147,
+          "Izz": 7.238449,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_torque_rod_a1r",
@@ -263,7 +290,16 @@
           "portal_drop": 0.14,
           "hub_reduction_ratio": 1.95
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 120.4125,
+          "Iyy": 8.55,
+          "Izz": 120.4125,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a2l",
@@ -276,7 +312,16 @@
           0.975,
           0.55
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 7.238449,
+          "Iyy": 11.686147,
+          "Izz": 7.238449,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_torque_rod_a2l",
@@ -321,7 +366,16 @@
           -0.975,
           0.55
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 7.238449,
+          "Iyy": 11.686147,
+          "Izz": 7.238449,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_torque_rod_a2r",
@@ -414,7 +468,16 @@
           "portal_drop": 0.14,
           "hub_reduction_ratio": 1.95
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 120.4125,
+          "Iyy": 8.55,
+          "Izz": 120.4125,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a3l",
@@ -427,7 +490,16 @@
           0.975,
           0.55
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 7.238449,
+          "Iyy": 11.686147,
+          "Izz": 7.238449,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_torque_rod_a3l",
@@ -472,7 +544,16 @@
           -0.975,
           0.55
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 7.238449,
+          "Iyy": 11.686147,
+          "Izz": 7.238449,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_torque_rod_a3r",
@@ -670,8 +751,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1l",
@@ -684,8 +765,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -884,8 +965,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1r",
@@ -898,8 +979,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1098,8 +1179,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2l",
@@ -1112,8 +1193,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1312,8 +1393,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2r",
@@ -1326,8 +1407,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1526,8 +1607,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a3l",
@@ -1540,8 +1621,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1740,8 +1821,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a3r",
@@ -1754,8 +1835,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true

@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.110",
+    "version": "0.113",
     "description": "Skeleton: FF car with a recirculating-ball steering box and parallelogram linkage (Pitman arm, idler arm, centre link), MacPherson strut front, torsion beam rear.",
     "coordinate_system": "ISO_8855",
     "units": "SI",
@@ -77,7 +77,16 @@
               0.31
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.09,
+          "Iyy": 0.09,
+          "Izz": 0.09,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "strut_fl",
@@ -93,7 +102,16 @@
         "x_legacy_link": {
           "type": "strut",
           "outboard_ref": "hardpoints.strut_lower"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.045,
+          "Iyy": 0.045,
+          "Izz": 0.045,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_control_arm_fl",
@@ -109,7 +127,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.lower_ball_joint"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.035,
+          "Iyy": 0.035,
+          "Izz": 0.035,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "steering_tie_rod_fl",
@@ -125,7 +152,16 @@
         "x_legacy_link": {
           "type": "rod",
           "outboard_ref": "hardpoints.steering_tie_rod_end"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.00032,
+          "Iyy": 0.00032,
+          "Izz": 0.00032,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_fr",
@@ -174,7 +210,16 @@
               0.31
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.09,
+          "Iyy": 0.09,
+          "Izz": 0.09,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "strut_fr",
@@ -190,7 +235,16 @@
         "x_legacy_link": {
           "type": "strut",
           "outboard_ref": "hardpoints.strut_lower"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.045,
+          "Iyy": 0.045,
+          "Izz": 0.045,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_control_arm_fr",
@@ -206,7 +260,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.lower_ball_joint"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.035,
+          "Iyy": 0.035,
+          "Izz": 0.035,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "steering_tie_rod_fr",
@@ -222,7 +285,16 @@
         "x_legacy_link": {
           "type": "rod",
           "outboard_ref": "hardpoints.steering_tie_rod_end"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.00032,
+          "Iyy": 0.00032,
+          "Izz": 0.00032,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_rl",
@@ -234,7 +306,16 @@
           0.6325,
           0.22
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.07,
+          "Iyy": 0.07,
+          "Izz": 0.07,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "trailing_arm_rl",
@@ -250,7 +331,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.055,
+          "Iyy": 0.055,
+          "Izz": 0.055,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_rr",
@@ -262,7 +352,16 @@
           -0.6325,
           0.22
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.07,
+          "Iyy": 0.07,
+          "Izz": 0.07,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "trailing_arm_rr",
@@ -278,7 +377,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 0.055,
+          "Iyy": 0.055,
+          "Izz": 0.055,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_fl",
@@ -360,7 +468,16 @@
           "mesh_ref": "skeleton_ff",
           "node": "SVJ::helper::torsion_beam_rear"
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 2.926125,
+          "Iyy": 0.3375,
+          "Izz": 2.926125,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_rl",
@@ -623,8 +740,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_fl",
@@ -637,8 +754,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -993,8 +1110,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_fr",
@@ -1007,8 +1124,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1363,8 +1480,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_rl",
@@ -1377,8 +1494,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1598,8 +1715,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_rr",
@@ -1612,8 +1729,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true

@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.109",
+    "version": "0.113",
     "description": "4-axle-line hydraulic modular trailer skeleton — pendulum axles with suspension cylinders, four tyres per axle line (2 per station), cylinders grouped into a 3-point support, all axle lines hydraulically steered.",
     "coordinate_system": "ISO_8855",
     "units": "SI",
@@ -84,7 +84,16 @@
           ],
           "roll_limit": 0.1047
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 179.421667,
+          "Iyy": 14.625,
+          "Izz": 179.421667,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a1l",
@@ -97,7 +106,16 @@
           0.91,
           0.33
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 2.389036,
+          "Iyy": 4.203477,
+          "Izz": 2.389036,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a1r",
@@ -110,7 +128,16 @@
           -0.91,
           0.33
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 2.389036,
+          "Iyy": 4.203477,
+          "Izz": 2.389036,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "a2_axle_line",
@@ -166,7 +193,16 @@
           ],
           "roll_limit": 0.1047
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 179.421667,
+          "Iyy": 14.625,
+          "Izz": 179.421667,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a2l",
@@ -179,7 +215,16 @@
           0.91,
           0.33
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 2.389036,
+          "Iyy": 4.203477,
+          "Izz": 2.389036,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a2r",
@@ -192,7 +237,16 @@
           -0.91,
           0.33
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 2.389036,
+          "Iyy": 4.203477,
+          "Izz": 2.389036,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "a3_axle_line",
@@ -248,7 +302,16 @@
           ],
           "roll_limit": 0.1047
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 179.421667,
+          "Iyy": 14.625,
+          "Izz": 179.421667,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a3l",
@@ -261,7 +324,16 @@
           0.91,
           0.33
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 2.389036,
+          "Iyy": 4.203477,
+          "Izz": 2.389036,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a3r",
@@ -274,7 +346,16 @@
           -0.91,
           0.33
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 2.389036,
+          "Iyy": 4.203477,
+          "Izz": 2.389036,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "a4_axle_line",
@@ -330,7 +411,16 @@
           ],
           "roll_limit": 0.1047
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 179.421667,
+          "Iyy": 14.625,
+          "Izz": 179.421667,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a4l",
@@ -343,7 +433,16 @@
           0.91,
           0.33
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 2.389036,
+          "Iyy": 4.203477,
+          "Izz": 2.389036,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a4r",
@@ -356,7 +455,16 @@
           -0.91,
           0.33
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 2.389036,
+          "Iyy": 4.203477,
+          "Izz": 2.389036,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       }
     ]
   },
@@ -505,8 +613,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1l",
@@ -519,8 +627,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -576,8 +684,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1r",
@@ -590,8 +698,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -681,8 +789,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2l",
@@ -695,8 +803,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -752,8 +860,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2r",
@@ -766,8 +874,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -857,8 +965,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a3l",
@@ -871,8 +979,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -928,8 +1036,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a3r",
@@ -942,8 +1050,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1033,8 +1141,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a4l",
@@ -1047,8 +1155,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1104,8 +1212,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a4r",
@@ -1118,8 +1226,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true

@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.109",
+    "version": "0.113",
     "description": "Reverse trike skeleton — double-wishbone steered front axle, single centreline rear wheel on a swingarm (A2C station).",
     "coordinate_system": "ISO_8855",
     "units": "SI",
@@ -97,7 +97,16 @@
           0.76,
           0.3
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 0.487153,
+          "Iyy": 0.884736,
+          "Izz": 0.487153,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upper_wishbone_a1l",
@@ -223,7 +232,16 @@
           -0.76,
           0.3
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 0.487153,
+          "Iyy": 0.884736,
+          "Izz": 0.487153,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upper_wishbone_a1r",
@@ -315,7 +333,16 @@
           0,
           0.3
         ],
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 0.598121,
+          "Iyy": 1.040866,
+          "Izz": 0.598121,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "swingarm_a2c",
@@ -408,8 +435,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1l",
@@ -422,8 +449,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -847,8 +874,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1r",
@@ -861,8 +888,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1252,8 +1279,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2c",
@@ -1266,8 +1293,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true

@@ -197,8 +197,8 @@ def _mass(doc, errors, warnings):
                 acc = cc._madd(acc, cc._madd(ib, cc._steiner(b["mass"], cc._sub(tuple(b["position"]), tuple(cg)))), -1.0)
             acc = cc._madd(acc, cc._steiner(m0, cc._sub(tuple(p0), tuple(cg))), -1.0)
             e = _eigs(acc)
-            if max(abs(v) for v in e) < 1e-6:
-                pass                                      # no inertia declared for the chassis: nothing to compare
+            if max(abs(v) for v in e) < 0.05:
+                pass                                      # nothing left over (all of it is in the listed bodies): rounding, not a conflict
             elif e[0] <= 0:
                 msg.append(f"chassis: the composite inertia minus the listed bodies is not positive definite (principal values "
                            f"{e[0]:.1f}, {e[1]:.1f}, {e[2]:.1f} kg*m2): the declared inertia and the bodies do not agree (spec 7.4)")

@@ -357,6 +357,7 @@ python tools/multibody_check.py --joints examples/bmw_e30_325i_semi_trailing.svj
 | `tools/collision_check.py` | Collision proxies (spec §28): clearance between the proxy shapes of bodies that move relative to each other, per pose. |
 | `tools/anti_roll_bar.py` | Anti-roll bar generator (spec §25.5): bar halves, drop links and the torsional spring from the bar's geometry and section. |
 | `tools/torsion_beam.py` | Twist-beam axle generator (spec §25.11): trailing arms and a beam joint whose bushing is soft in torsion. |
+| `tools/upgrade.py` | Brings a pre-v0.111 file to the current spec version: turns wheel spin axes to point left and adds missing inertias as marked estimates (`x_inertia_estimated`). Dry run unless `--write` is given. |
 | `tools/migrate_suspension.py` | Converts the deprecated corner-based `suspension` to the unified model (spec §25.8): bodies, joints, elements, `wheel_stations[]`, `anti_roll_bars[]`; `estimate_motion_ratio()`. |
 | `tools/suspension_view.py` | Expands an authored suspension (corners, uprights, links, hardpoints) into bodies and `joint` constraints with coincident frames, reusing existing `body_ref` bodies and noting what the data does not say (unknown joint types, massless parts). `--json` prints the expansion. A transition tool toward the unified suspension model. |
 | `tools/drivetrain_check.py` | Differential-control rules (spec §10.6.1, §10.8.1): `lock_control` curves/targets/limits and `transfer_case.coupling`. Run automatically by `validate.py`; also usable standalone. |
@@ -433,6 +434,7 @@ tools/
   ├── drivetrain_check.py         Differential-control rules (v0.99.3)
   ├── constraints_check.py        Movable parts: checks, kinematics, per-pose CG / inertia, contacts (v0.99.5–0.99.8)
   ├── suspension_view.py          Deprecated suspension expanded to bodies and joints (v0.99.8)
+  ├── upgrade.py                  Pre-v0.111 files -> current spec version
   ├── migrate_suspension.py       Deprecated suspension -> unified model (v0.100)
   ├── assemble.py                 Attachments: interfaces, combination file, composite (spec §27)
   ├── loop_solver.py              Loop-closure solver: wheel travel, camber, toe (spec §26)

@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.109",
+    "version": "0.113",
     "coordinate_system": "ISO_8855",
     "units": "SI",
     "description": "Oshkosh HEMTT A4 M977A4 8x8 cargo truck (2015 product sheet). Air-sprung beam axles on all four axles, steered front tandem, bogie-centre wheelbase. Headline dimensions, weights, tyres, suspension models and powertrain are published; individual axle spacings are measured from the sheet's to-scale drawing; everything else is estimated.",
@@ -155,7 +155,16 @@
           "portal_drop": 0.0,
           "_est": true
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 234.969525,
+          "Iyy": 15.75,
+          "Izz": 234.969525,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a1l",
@@ -340,7 +349,16 @@
           "portal_drop": 0.0,
           "_est": true
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 234.969525,
+          "Iyy": 15.75,
+          "Izz": 234.969525,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a2l",
@@ -511,7 +529,16 @@
           "portal_drop": 0.0,
           "_est": true
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 218.185988,
+          "Iyy": 14.625,
+          "Izz": 218.185988,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a3l",
@@ -682,7 +709,16 @@
           "portal_drop": 0.0,
           "_est": true
         },
-        "x_derived": true
+        "x_derived": true,
+        "inertia": {
+          "Ixx": 218.185988,
+          "Iyy": 14.625,
+          "Izz": 218.185988,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "wheel_a4l",
@@ -1086,8 +1122,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1l",
@@ -1100,8 +1136,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1290,8 +1326,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1r",
@@ -1304,8 +1340,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1494,8 +1530,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2l",
@@ -1508,8 +1544,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1698,8 +1734,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2r",
@@ -1712,8 +1748,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1902,8 +1938,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a3l",
@@ -1916,8 +1952,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -2106,8 +2142,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a3r",
@@ -2120,8 +2156,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -2310,8 +2346,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a4l",
@@ -2324,8 +2360,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -2514,8 +2550,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a4r",
@@ -2528,8 +2564,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true

@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.109",
+    "version": "0.113",
     "description": "The skeleton tractor host with its front loader fitted through the attachments[] shorthand (the same result as tractor_loader.svj-combination.json).",
     "coordinate_system": "ISO_8855",
     "units": "SI",
@@ -70,7 +70,16 @@
               0.38
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.075,
+          "Iyy": 0.075,
+          "Izz": 0.075,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "strut_fl",
@@ -82,7 +91,16 @@
           0.58,
           0.7
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.045,
+          "Iyy": 0.045,
+          "Izz": 0.045,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_control_arm_fl",
@@ -94,7 +112,16 @@
           0.4,
           0.16
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.035,
+          "Iyy": 0.035,
+          "Izz": 0.035,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_fr",
@@ -136,7 +163,16 @@
               0.38
             ]
           }
-        }
+        },
+        "inertia": {
+          "Ixx": 0.075,
+          "Iyy": 0.075,
+          "Izz": 0.075,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "strut_fr",
@@ -148,7 +184,16 @@
           -0.58,
           0.7
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.045,
+          "Iyy": 0.045,
+          "Izz": 0.045,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_control_arm_fr",
@@ -160,7 +205,16 @@
           -0.4,
           0.16
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.035,
+          "Iyy": 0.035,
+          "Izz": 0.035,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_rl",
@@ -172,7 +226,16 @@
           0.68,
           0.312
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.025,
+          "Iyy": 0.025,
+          "Izz": 0.025,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upper_trailing_link_rl",
@@ -184,7 +247,16 @@
           0.45,
           0.5
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.02,
+          "Iyy": 0.02,
+          "Izz": 0.02,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_trailing_link_rl",
@@ -196,7 +268,16 @@
           0.465,
           0.18
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.02,
+          "Iyy": 0.02,
+          "Izz": 0.02,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "panhard_rod_rl",
@@ -208,7 +289,16 @@
           0.05,
           0.335
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.02,
+          "Iyy": 0.02,
+          "Izz": 0.02,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upright_rr",
@@ -220,7 +310,16 @@
           -0.68,
           0.312
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.025,
+          "Iyy": 0.025,
+          "Izz": 0.025,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "upper_trailing_link_rr",
@@ -232,7 +331,16 @@
           -0.45,
           0.5
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.02,
+          "Iyy": 0.02,
+          "Izz": 0.02,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "lower_trailing_link_rr",
@@ -244,7 +352,16 @@
           -0.465,
           0.18
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.02,
+          "Iyy": 0.02,
+          "Izz": 0.02,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "panhard_rod_rr",
@@ -256,7 +373,16 @@
           -0.05,
           0.335
         ],
-        "parent": "chassis"
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.02,
+          "Iyy": 0.02,
+          "Izz": 0.02,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hitch_lower_link",
@@ -681,8 +807,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_fl",
@@ -695,8 +821,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -950,8 +1076,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_fr",
@@ -964,8 +1090,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1219,8 +1345,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_rl",
@@ -1233,8 +1359,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1556,8 +1682,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_rr",
@@ -1570,8 +1696,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true

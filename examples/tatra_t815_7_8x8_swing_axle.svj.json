@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.109",
+    "version": "0.113",
     "coordinate_system": "ISO_8855",
     "units": "SI",
     "description": "TATRA T 815-7N0R99 8x8.1R high-mobility heavy-duty cargo/troop carrier with crane. Central backbone tube with independently swinging half-axles and air springs on all four axles, two steered front axles, wheel hub reductions. Axle spacings, overall dimensions, weights, tyres, powertrain and performance are published; geometry details and rates are estimates.",
@@ -142,7 +142,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 93.018987,
+          "Iyy": 5.85,
+          "Izz": 93.018987,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a1r",
@@ -216,7 +225,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 93.018987,
+          "Iyy": 5.85,
+          "Izz": 93.018987,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a2l",
@@ -290,7 +308,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 93.018987,
+          "Iyy": 5.85,
+          "Izz": 93.018987,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a2r",
@@ -364,7 +391,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 93.018987,
+          "Iyy": 5.85,
+          "Izz": 93.018987,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a3l",
@@ -431,7 +467,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 93.018987,
+          "Iyy": 5.85,
+          "Izz": 93.018987,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a3r",
@@ -498,7 +543,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 93.018987,
+          "Iyy": 5.85,
+          "Izz": 93.018987,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a4l",
@@ -565,7 +619,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 93.018987,
+          "Iyy": 5.85,
+          "Izz": 93.018987,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       },
       {
         "id": "hub_a4r",
@@ -632,7 +695,16 @@
         "x_legacy_link": {
           "type": "arm",
           "outboard_ref": "hardpoints.wheel_center"
-        }
+        },
+        "inertia": {
+          "Ixx": 93.018987,
+          "Iyy": 5.85,
+          "Izz": 93.018987,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
       }
     ]
   },
@@ -1052,8 +1124,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1l",
@@ -1066,8 +1138,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1244,8 +1316,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a1r",
@@ -1258,8 +1330,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1436,8 +1508,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2l",
@@ -1450,8 +1522,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1628,8 +1700,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a2r",
@@ -1642,8 +1714,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -1820,8 +1892,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a3l",
@@ -1834,8 +1906,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -2012,8 +2084,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a3r",
@@ -2026,8 +2098,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -2204,8 +2276,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a4l",
@@ -2218,8 +2290,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
@@ -2396,8 +2468,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "body_b": "wheel_a4r",
@@ -2410,8 +2482,8 @@
         "orientation": [
           0.7071068,
           0.0,
-          0.0,
-          0.7071068
+          -0.0,
+          -0.7071068
         ]
       },
       "x_derived": true
