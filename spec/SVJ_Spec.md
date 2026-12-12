@@ -110,15 +110,12 @@ An **override file** (`*.svj-override.json`) is a separate file type that names 
 {
   "_metadata": {
     "specification": "SVJ-OVERRIDE",
-    "version": "0.98",
-    "base": "./mazda_mx5_nd2_2024.svj.json",
-    "description": "Stiffer front spring, DOE variant 3"
+    "version": "0.113",
+    "base": "./bmw_e30_325i_semi_trailing.svj.json",
+    "description": "Quick steering rack, DOE variant 3"
   },
   "patch": {
-    "suspension": {
-      "FL": { "spring": { "rate": 32000 } },
-      "FR": { "spring": { "rate": 32000 } }
-    }
+    "steering": { "overall_ratio": 16.4, "lock_to_lock": 17.593, "lock_to_lock_turns": 2.8 }
   }
 }
 ```
@@ -128,7 +125,9 @@ An **override file** (`*.svj-override.json`) is a separate file type that names 
 1. `base` is resolved relative to the override file's own location, using the same relative-path rule as `$ref` (§3.2).
 2. The resolved base document (with its own `$ref` entries already expanded) is the starting document.
 3. `patch` is applied as an RFC 7396 JSON Merge Patch: any key present in `patch` replaces the corresponding key in the base; `null` deletes a key; objects are merged recursively; arrays are replaced wholesale (merge patch does not diff array elements).
-4. The result is a complete, standalone SVJ document and MUST validate against `svj.schema.json` like any other SVJ file.
+4. The result is a complete, standalone SVJ document and MUST validate against `svj.schema.json` like any other SVJ file. `tools/validate.py` accepts an override file directly and checks the resolved document.
+
+A merge patch cannot change one element of an array such as `constraints[]` or `wheel_stations[]` (a spring rate, a hardpoint): use a variant (§29.5), whose paths reach an element by its `id`.
 
 **Why merge patch and not a custom diff format:** RFC 7396 is a formal, minimal standard with existing library support in every language, consistent with SVJ's "validatable" design principle (§1) — no bespoke patch semantics to document or get wrong.
 

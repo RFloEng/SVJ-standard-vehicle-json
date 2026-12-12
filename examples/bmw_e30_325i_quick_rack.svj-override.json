@@ -1,0 +1,16 @@
+{
+  "_metadata": {
+    "specification": "SVJ-OVERRIDE",
+    "version": "0.113",
+    "base": "./bmw_e30_325i_semi_trailing.svj.json",
+    "description": "Quick steering rack hand-off: ratio 20.5 -> 16.4, 3.5 -> 2.8 turns lock to lock (same road-wheel lock). All other fields are inherited from the base."
+  },
+  "patch": {
+    "steering": {
+      "overall_ratio": 16.4,
+      "overall_ratio_source": "aftermarket quick rack, DOE variant",
+      "lock_to_lock": 17.593,
+      "lock_to_lock_turns": 2.8
+    }
+  }
+}
