@@ -83,6 +83,17 @@ def validate_file(svj_path: str, schema: dict, strict: bool) -> bool:
     errors   = []
     warnings = []
 
+    if (doc.get("_metadata") or {}).get("specification") == "SVJ-OVERRIDE":   # §3.4: check what it resolves to
+        from validate_override import resolve
+        resolved, problems = resolve(svj_path, doc)
+        if problems:
+            for e in problems:
+                print(f"  ERROR  {e}")
+            print(f"  FAILED {len(problems)} override error(s)")
+            return False
+        print(f"  override of {doc['_metadata']['base']}: validating the resolved document")
+        doc = resolved
+
     if (doc.get("_metadata") or {}).get("format") == "svj-combination":
         return _validate_combination(svj_path, doc, schema, schema_local, strict)
 

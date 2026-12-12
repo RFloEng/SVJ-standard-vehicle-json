@@ -3,8 +3,9 @@ SVJ Override File Validator
 ============================
 Resolves an *.svj-override.json file (SVJ_Spec.md §3.4) against its `base`
 SVJ file, applies the RFC 7396 JSON Merge Patch, and validates the RESULT
-against the standard SVJ schema — because an override file's whole point
-is that the resolved document must be a normal, valid SVJ file.
+with the same checks as any vehicle file (tools/validate.py, which also
+accepts override files directly) — the resolved document must be a normal,
+valid SVJ file.
 
 Usage:
     python tools/validate_override.py <file.svj-override.json> [--show-resolved]
@@ -19,7 +20,6 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from multiaxle_check import check as multiaxle_check  # noqa: E402
 
 try:
     import jsonschema
@@ -45,78 +45,45 @@ def merge_patch(target, patch):
     return result
 
 
-def validate_override_schema(doc, override_schema_path):
-    with open(override_schema_path) as f:
-        schema = json.load(f)
-    validator = jsonschema.Draft7Validator(schema)
-    return [f"[{'.'.join(str(p) for p in e.absolute_path) or '<root>'}] {e.message}"
-            for e in validator.iter_errors(doc)]
+def resolve(override_path, override_doc, override_schema_path=None):
+    """Check the override file's structure and apply its patch to its base.
 
-
-def validate_resolved_schema(doc, base_schema_path):
-    with open(base_schema_path) as f:
+    Returns (resolved_document, errors); the document is None when there are errors.
+    """
+    override_path = Path(override_path)
+    if override_schema_path is None:
+        override_schema_path = Path(__file__).resolve().parent.parent / "schema" / "svj-override.schema.json"
+    with open(override_schema_path, encoding="utf-8") as f:
         schema = json.load(f)
-    validator = jsonschema.Draft7Validator(schema)
-    errors = []
-    for e in validator.iter_errors(doc):
-        # Same unresolved-$ref tolerance as tools/validate.py
-        if e.validator == "$ref" or "Unresolvable" in str(e.message):
-            continue
-        path_str = " → ".join(str(p) for p in e.absolute_path) if e.absolute_path else "<root>"
-        errors.append(f"[{path_str}] {e.message}")
-    return errors
+    errors = [f"[{'.'.join(str(p) for p in e.absolute_path) or '<root>'}] {e.message}"
+              for e in jsonschema.Draft7Validator(schema).iter_errors(override_doc)]
+    if errors:
+        return None, errors
+    base_path = (override_path.parent / override_doc["_metadata"]["base"]).resolve()
+    if not base_path.exists():
+        return None, [f"base file not found: {base_path}"]
+    with open(base_path, encoding="utf-8") as f:
+        base_doc = json.load(f)
+    return merge_patch(base_doc, override_doc["patch"]), []
 
 
 def main(argv):
     args = [a for a in argv if not a.startswith("--")]
-    show_resolved = "--show-resolved" in argv
 
     if not args or "-h" in argv or "--help" in argv:
         print(__doc__)
         return 0
 
-    override_path = Path(args[0])
-    repo_root = Path(__file__).resolve().parent.parent
-    override_schema_path = repo_root / "schema" / "svj-override.schema.json"
-    base_schema_path = repo_root / "schema" / "svj.schema.json"
+    import validate
 
-    print(f"\nValidating override: {override_path}")
-    print("=" * 60)
-
-    with open(override_path) as f:
+    with open(args[0], encoding="utf-8") as f:
         override_doc = json.load(f)
-
-    struct_errors = validate_override_schema(override_doc, override_schema_path)
-    if struct_errors:
-        for e in struct_errors:
-            print(f"  ERROR  {e}")
-        print(f"  FAILED {len(struct_errors)} override-structure error(s)")
-        return 1
-
-    base_ref = override_doc["_metadata"]["base"]
-    base_path = (override_path.parent / base_ref).resolve()
-    if not base_path.exists():
-        print(f"  ERROR  base file not found: {base_path}")
-        return 1
-
-    with open(base_path) as f:
-        base_doc = json.load(f)
-
-    resolved = merge_patch(base_doc, override_doc["patch"])
-
-    if show_resolved:
-        print(json.dumps(resolved, indent=2))
-
-    resolved_errors = validate_resolved_schema(resolved, base_schema_path)
-    resolved_errors += multiaxle_check(resolved)[0]
-    if resolved_errors:
-        for e in resolved_errors:
-            print(f"  ERROR  {e}")
-        print(f"  FAILED {len(resolved_errors)} schema error(s) in resolved document")
-        return 1
-
-    print(f"  OK     Override resolves to a valid SVJ document (base: {base_ref})")
-    return 0
+    if "--show-resolved" in argv:
+        resolved, errors = resolve(args[0], override_doc)
+        if not errors:
+            print(json.dumps(resolved, indent=2))
+    schema = validate.load_json(str(Path(__file__).resolve().parent.parent / "schema" / "svj.schema.json"))
+    return 0 if validate.validate_file(args[0], schema, "--strict" in argv) else 1
 
 
 if __name__ == "__main__":

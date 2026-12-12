@@ -71,7 +71,7 @@ New in v0.98 (all optional, fully backward-compatible; prompted by a review of V
 - **Override files** (`*.svj-override.json`) — `base` file path + RFC 7396 JSON Merge Patch `patch`, for DOE variants and partial-disclosure supplier hand-offs. Spec §3.4.
 - **`schema/svj-override.schema.json`** — structural schema for override files
 - **`tools/validate_override.py`** — resolves `base` + `patch` and validates the result against `schema/svj.schema.json`
-- **`examples/bmw_e30_325i_stiffer_front.svj-override.json`** — example override; `examples/bmw_e30_325i_semi_trailing.svj.json` demonstrates `validation` + `benchmarks`
+- **`examples/bmw_e30_325i_quick_rack.svj-override.json`** — example override; `examples/bmw_e30_325i_semi_trailing.svj.json` demonstrates `validation` + `benchmarks`
 
 ## v0.99 — Multi-Axle Vehicles
 
@@ -185,7 +185,7 @@ for f in examples/*.svj.json; do python tools/validate.py "$f"; done   # include
 # Check glTF bindings:
 python tools/integrity_check.py examples/formula_f1_2025_aero.svj.json --strict
 # Override files:
-python tools/validate_override.py examples/bmw_e30_325i_stiffer_front.svj-override.json
+python tools/validate_override.py examples/bmw_e30_325i_quick_rack.svj-override.json
 # Combination files (also validates the assembled composite):
 python tools/validate.py examples/attachments/tractor_semi_trailer.svj-combination.json
 # Python library tests (also checks tools/ and svj-py checker copies are in sync):

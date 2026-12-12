@@ -230,7 +230,7 @@ Three additive, optional pieces of metadata/tooling:
 Validate an override file (resolves `base` + `patch`, then validates the result against the standard schema):
 
 ```bash
-python tools/validate_override.py examples/bmw_e30_325i_stiffer_front.svj-override.json
+python tools/validate_override.py examples/bmw_e30_325i_quick_rack.svj-override.json
 ```
 
 ---

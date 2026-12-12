@@ -25,4 +25,4 @@ jobs:
       - name: Validate the shipped vehicles
         shell: bash
         run: |
-          python tools/validate.py examples/*.svj.json templates/*.svj.json
+          python tools/validate.py examples/*.svj.json examples/*.svj-override.json templates/*.svj.json
