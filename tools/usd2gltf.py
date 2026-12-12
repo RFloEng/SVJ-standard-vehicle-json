@@ -37,6 +37,11 @@ import struct
 import sys
 from array import array
 
+try:                                           # optional: only to triangulate big meshes quickly
+    import numpy as np
+except ImportError:
+    np = None
+
 _USD_NAME = re.compile(r"^SVJ__([a-z]+)__(.+)$")
 
 
@@ -407,46 +412,106 @@ def convert(src, dst):
             out["emissive"] = (e["key"], e["data"], e["mime"], e["wrap"], None)
         return out
 
+    def mesh_py(prim, m):
+        """The mesh branch of `geometry` in plain Python (used when numpy is not installed)."""
+        pts = [tuple(p) for p in (m.GetPointsAttr().Get() or [])]
+        counts, fv = m.GetFaceVertexCountsAttr().Get() or [], m.GetFaceVertexIndicesAttr().Get() or []
+        if not pts or not len(counts):
+            return None
+        flip = m.GetOrientationAttr().Get() == "leftHanded"
+        tris, face_of, corner_of, k = [], [], [], 0
+        for f, c in enumerate(counts):
+            for q in range(1, c - 1):
+                tri = (k, k + q, k + q + 1)
+                tris.append(tri[::-1] if flip else tri)
+                face_of.append(f)
+            k += c
+        nattr = m.GetNormalsAttr().Get()
+        ninterp = m.GetNormalsInterpolation()
+        st = UsdGeom.PrimvarsAPI(prim).GetPrimvar("st")
+        stv = st.Get() if st else None
+        sinterp = st.GetInterpolation() if st else None
+        vertex_ok = all(x is None or i in ("vertex", "varying") for x, i in ((nattr, ninterp), (stv, sinterp)))
+        if vertex_ok and (nattr is None or len(nattr) == len(pts)) and (stv is None or len(stv) == len(pts)):
+            idx = [fv[c] for tri in tris for c in tri]
+            normals = [tuple(n) for n in nattr] if nattr is not None else None
+            uvs = [(u, 1.0 - v) for u, v in stv] if stv is not None else None
+            return pts, idx, normals, uvs
+        # face-varying or uniform data: unroll to one vertex per triangle corner
+        opts, onrm, ouv = [], [], []
+        for tri, f in zip(tris, face_of):
+            for c in tri:
+                opts.append(pts[fv[c]])
+                if nattr is not None:
+                    i = {"faceVarying": c, "uniform": f, "vertex": fv[c], "varying": fv[c]}.get(ninterp)
+                    onrm.append(tuple(float(x) for x in nattr[i]) if i is not None and i < len(nattr) else (0.0, 0.0, 1.0))
+                if stv is not None:
+                    i = c if sinterp == "faceVarying" else fv[c]
+                    u, v = stv[i] if i < len(stv) else (0.0, 0.0)
+                    ouv.append((float(u), 1.0 - float(v)))
+        return opts, list(range(len(opts))), onrm or None, ouv or None
+
     def geometry(prim):
         """(points, indices, normals, uvs) of a geometry prim, or None."""
         t = prim.GetTypeName()
         if t == "Mesh":
             m = UsdGeom.Mesh(prim)
-            pts = [tuple(p) for p in (m.GetPointsAttr().Get() or [])]
+            if np is None:
+                return mesh_py(prim, m)
+            pts_attr = m.GetPointsAttr().Get()
             counts, fv = m.GetFaceVertexCountsAttr().Get() or [], m.GetFaceVertexIndicesAttr().Get() or []
-            if not pts or not len(counts):
+            if pts_attr is None or not len(pts_attr) or not len(counts):
                 return None
+            pts_a = np.asarray(pts_attr)
             flip = m.GetOrientationAttr().Get() == "leftHanded"
-            tris, face_of, corner_of, k = [], [], [], 0
-            for f, c in enumerate(counts):
-                for q in range(1, c - 1):
-                    tri = (k, k + q, k + q + 1)
-                    tris.append(tri[::-1] if flip else tri)
-                    face_of.append(f)
-                k += c
+            # fan triangulation of every face, as arrays: triangle t of face f is (k, k+q, k+q+1), q = 1..count-2
+            cnt = np.asarray(counts, dtype=np.int64)
+            ntri = np.maximum(cnt - 2, 0)
+            first = np.cumsum(cnt) - cnt
+            tri_face = np.repeat(np.arange(len(cnt)), ntri)
+            q = np.arange(len(tri_face)) - np.repeat(np.cumsum(ntri) - ntri, ntri) + 1
+            k0 = first[tri_face]
+            tri = np.stack([k0, k0 + q, k0 + q + 1], axis=1)
+            if flip:
+                tri = tri[:, ::-1]
+            corner = tri.reshape(-1)                      # corner (face-vertex) index of every triangle corner
+            face_of = np.repeat(tri_face, 3)
+            fva = np.asarray(fv, dtype=np.int64)
             nattr = m.GetNormalsAttr().Get()
             ninterp = m.GetNormalsInterpolation()
             st = UsdGeom.PrimvarsAPI(prim).GetPrimvar("st")
             stv = st.Get() if st else None
             sinterp = st.GetInterpolation() if st else None
             vertex_ok = all(x is None or i in ("vertex", "varying") for x, i in ((nattr, ninterp), (stv, sinterp)))
-            if vertex_ok and (nattr is None or len(nattr) == len(pts)) and (stv is None or len(stv) == len(pts)):
-                idx = [fv[c] for tri in tris for c in tri]
-                normals = [tuple(n) for n in nattr] if nattr is not None else None
-                uvs = [(u, 1.0 - v) for u, v in stv] if stv is not None else None
-                return pts, idx, normals, uvs
+            if vertex_ok and (nattr is None or len(nattr) == len(pts_a)) and (stv is None or len(stv) == len(pts_a)):
+                idx = fva[corner].tolist()
+                normals = list(map(tuple, np.asarray(nattr).tolist())) if nattr is not None else None
+                uvs = None
+                if stv is not None:
+                    sv = np.asarray(stv, dtype=np.float64)
+                    uvs = list(zip(sv[:, 0].tolist(), (1.0 - sv[:, 1]).tolist()))
+                return list(map(tuple, pts_a.tolist())), idx, normals, uvs
             # face-varying or uniform data: unroll to one vertex per triangle corner
-            opts, onrm, ouv = [], [], []
-            for tri, f in zip(tris, face_of):
-                for c in tri:
-                    opts.append(pts[fv[c]])
-                    if nattr is not None:
-                        i = {"faceVarying": c, "uniform": f, "vertex": fv[c], "varying": fv[c]}.get(ninterp)
-                        onrm.append(tuple(float(x) for x in nattr[i]) if i is not None and i < len(nattr) else (0.0, 0.0, 1.0))
-                    if stv is not None:
-                        i = c if sinterp == "faceVarying" else fv[c]
-                        u, v = stv[i] if i < len(stv) else (0.0, 0.0)
-                        ouv.append((float(u), 1.0 - float(v)))
+            vi = fva[corner]
+            opts = list(map(tuple, pts_a[vi].tolist()))
+            onrm = ouv = None
+            if nattr is not None:
+                na = np.asarray(nattr)
+                src = {"faceVarying": corner, "uniform": face_of, "vertex": vi, "varying": vi}.get(ninterp)
+                if src is None:
+                    onrm = [(0.0, 0.0, 1.0)] * len(vi)
+                else:
+                    ok = src < len(na)
+                    nn = na[np.minimum(src, len(na) - 1)].astype(np.float64)
+                    nn[~ok] = (0.0, 0.0, 1.0)
+                    onrm = list(map(tuple, nn.tolist()))
+            if stv is not None:
+                sa = np.asarray(stv, dtype=np.float64)
+                src = corner if sinterp == "faceVarying" else vi
+                ok = src < len(sa)
+                uu = sa[np.minimum(src, len(sa) - 1)]
+                uu[~ok] = (0.0, 0.0)
+                ouv = list(zip(uu[:, 0].tolist(), (1.0 - uu[:, 1]).tolist()))
             return opts, list(range(len(opts))), onrm or None, ouv or None
         if t == "Cube":
             p, n, i = cube_mesh(float(UsdGeom.Cube(prim).GetSizeAttr().Get() or 2.0))
