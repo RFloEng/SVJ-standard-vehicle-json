@@ -185,3 +185,24 @@ def test_unusable_texture_is_a_note_not_a_failure(tmp_path):
     shutil.rmtree(tmp_path / "t_textures")
     r = u2g.convert(str(tmp_path / "t.usda"), str(tmp_path / "out.glb"))
     assert r["textures"] == 0 and any("missing or not PNG" in n for n in r["notes"])
+
+
+def test_every_uv_set_is_kept_and_base_colour_comes_first(tmp_path):
+    """Spec §22.11: any number of sets; the base colour's becomes the first one (`st` / TEXCOORD_0)."""
+    from tests.test_gltf2usd import textured_glb, write_glb_with_bin
+    textured_glb(tmp_path / "t.glb")
+    js, binary = g2u.read_glb(str(tmp_path / "t.glb"))
+    js["meshes"][0]["primitives"][0]["attributes"].update(TEXCOORD_1=2, TEXCOORD_2=2)
+    js["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["texCoord"] = 2
+    write_glb_with_bin(tmp_path / "t.glb", js, bytes(binary))
+    g2u.convert(str(tmp_path / "t.glb"), str(tmp_path / "t.usda"), "Car")
+    stage = Usd.Stage.Open(str(tmp_path / "t.usda"))
+    base = UsdShade.Shader(stage.GetPrimAtPath("/Car/Materials/mat_0/tex_baseColor")).GetInput("st")
+    nrm = UsdShade.Shader(stage.GetPrimAtPath("/Car/Materials/mat_0/tex_normal")).GetInput("st")
+    assert base.GetConnectedSource()[0].GetPrim().GetName() == "st_reader"
+    assert nrm.GetConnectedSource()[0].GetPrim().GetName() == "st2_reader"              # TEXCOORD_0 swapped with the base set
+    r = u2g.convert(str(tmp_path / "t.usda"), str(tmp_path / "out.glb"))
+    g = read(tmp_path / "out.glb")
+    attrs, mat = g["meshes"][0]["primitives"][0]["attributes"], g["materials"][0]
+    assert {"TEXCOORD_0", "TEXCOORD_1", "TEXCOORD_2"} <= set(attrs) and not r["notes"]
+    assert "texCoord" not in mat["pbrMetallicRoughness"]["baseColorTexture"] and mat["normalTexture"]["texCoord"] == 2

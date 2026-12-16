@@ -3077,6 +3077,24 @@ An OpenUSD file may serve as the shape-and-appearance asset in place of a glTF f
 8. **Poses, animation and solids: only copies of the JSON.** An OpenUSD asset MAY carry poses, animation (time samples, clips) and solids (`UsdPhysics` rigid bodies, collision shapes, masses), **but only as a copy of data that is already in the SVJ JSON**: no physical or kinematic datum may exist in the asset that the JSON does not have first. An animation must correspond to a joint of the file and, as a named pose, to `poses[]` (§24.7); a mass to the `mass_bodies` entry (or `chassis.mass_total`); a collision shape to the `collision[]` proxies (§28); a rigid body to a body of the file. In any conflict **the JSON wins**: a reader uses the SVJ value and ignores the asset's. The only data that live in the asset alone are shapes, colours, textures and other appearance. A converter that reads such data from a simulator or from glTF MUST write it into the SVJ JSON first (joints, `poses[]`, `mass_bodies`, `collision`) and derive the USD copy from the JSON; it MUST NOT put it in the asset only, and `tools/gltf2usd.py` therefore does not carry glTF animations over. `tools/mesh_check.py` reports physics data and animation in an asset that the JSON does not have, and values that differ from the JSON.
 9. **Tooling.** Reading USD needs the `usd-core` library (`pip install usd-core`), which is optional: without it, the checks skip USD assets with a note (the preview check needs no library).
 
+### 22.11 UV portability profile *(glTF and OpenUSD)*
+
+An asset MAY carry any number of UV sets: PBR and more advanced material systems use them. The asset keeps them all; reducing them to what a particular simulator accepts is the job of the converter that writes for that simulator. These rules make the sets mean the same in glTF and OpenUSD:
+
+| | glTF | OpenUSD |
+|---|---|---|
+| First UV set | `TEXCOORD_0` | primvar `st` |
+| Further sets | `TEXCOORD_1`, `TEXCOORD_2`, … | primvar `st1`, `st2`, … |
+| How a texture picks a further set | `"texCoord": n` in its `textureInfo` | the `varname` of its `UsdPrimvarReader_float2` is `st<n>` |
+| UV origin | top left, V runs down | bottom left, V runs up |
+
+1. **Base colour uses the first set** (`baseColorTexture` / the texture that drives `diffuseColor`).
+2. **A map that needs a different layout** uses a further set and declares it. A texture that declares nothing uses the first set. Sets are numbered without gaps.
+3. **Put what matters most in the first two sets.** glTF 2.0 only requires a reader to support two, so a simple viewer may ignore a texture on a third one.
+4. **Conversion flips V on every set**, not only on the first: `v' = 1 - v`, in both directions. The images themselves are not flipped.
+
+A source that puts its base colour on another set is re-ordered by the converter: that set and the first one swap places. `tools/gltf2usd.py` and `tools/usd2gltf.py` follow this profile and drop no set.
+
 ---
 
 ## 23. Multi-Axle Vehicles *(v0.99)*

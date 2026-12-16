@@ -136,7 +136,8 @@ body{background:var(--bg);color:var(--tx);font-family:'DM Sans',system-ui,sans-s
   "imports": {
     "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js",
     "three/examples/jsm/loaders/GLTFLoader.js": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/loaders/GLTFLoader.js",
-    "three/examples/jsm/controls/TransformControls.js": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/controls/TransformControls.js"
+    "three/examples/jsm/controls/TransformControls.js": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/controls/TransformControls.js",
+    "three/examples/jsm/environments/RoomEnvironment.js": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/environments/RoomEnvironment.js"
   },
   "scopes": {
     "https://cdn.jsdelivr.net/npm/three@0.180.0/": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js" },
@@ -153,6 +154,7 @@ body{background:var(--bg);color:var(--tx);font-family:'DM Sans',system-ui,sans-s
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 /* ═══════════════════════════════════════════════════
    DEMO DATA
@@ -399,9 +401,14 @@ function buildScene() {
   renderer = new THREE.WebGLRenderer({antialias:true});
   renderer.setSize(W, H);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;       // glTF colour textures are sRGB; without this everything looks dark
+  // Surroundings for metals to reflect (they are black without them). Only the materials of loaded meshes use it.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
   vp.insertBefore(renderer.domElement, vp.firstChild);
 
-  scene.add(new THREE.AmbientLight(0x8899bb, 0.6));
+  scene.add(new THREE.AmbientLight(0x8899bb, 0.25));
 
   // Transform gizmo — single instance reused across mesh selections
   if (transformCtrl) { transformCtrl.dispose(); transformCtrl = null; }
@@ -423,7 +430,7 @@ function buildScene() {
   });
   scene.add(transformCtrl);
 
-  const d1 = new THREE.DirectionalLight(0xffffff, 0.9); d1.position.set(3,5,4); scene.add(d1);
+  const d1 = new THREE.DirectionalLight(0xffffff, 0.65); d1.position.set(3,5,4); scene.add(d1);
   const d2 = new THREE.DirectionalLight(0x6688cc, 0.3); d2.position.set(-2,3,-3); scene.add(d2);
 
   groups = {};
@@ -454,7 +461,7 @@ function buildScene() {
     cv.width=w; cv.height=fs+20; ctx.font=`600 ${fs}px JetBrains Mono, monospace`;
     ctx.fillStyle='rgba(15,17,23,0.78)'; ctx.fillRect(0,0,cv.width,cv.height);
     ctx.fillStyle=color; ctx.textBaseline='middle'; ctx.fillText(text,12,cv.height/2);
-    const tex=new THREE.CanvasTexture(cv); tex.minFilter=THREE.LinearFilter;
+    const tex=new THREE.CanvasTexture(cv); tex.minFilter=THREE.LinearFilter; tex.encoding=THREE.sRGBEncoding;
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest:false, transparent:true}));
     const h=0.085*Math.max(1,viewFit().s*0.8); sp.scale.set(h*cv.width/cv.height, h, 1); sp.renderOrder=10; return sp;
   };
@@ -2383,7 +2390,7 @@ function applyPose(){
       el.ends[0].position.copy(pa); el.ends[1].position.copy(pb);
       if(c.type === 'actuator' && typeof c.retracted_length === 'number'){
         const lo = c.retracted_length + (c.stroke?.min ?? 0), hi = c.retracted_length + (c.stroke?.max ?? 0), ok = L[c.id] >= lo - 1e-4 && L[c.id] <= hi + 1e-4;
-        el.line.material.color.set(ok ? 0xffb347 : 0xff3b3b);
+        el.line.material.color.set(ok ? 0xffb347 : 0xff3b3b).convertSRGBToLinear();
       }
     });
     if(artic.cg){ const r = poseCG(d, X); artic.cg.position.copy(vec2three(r.cg)); artic.cg.visible = !poseIsReference(); }
@@ -3045,6 +3052,46 @@ window.setMeshOpacity = function(val) {
    ═══════════════════════════════════════════════════ */
 const _gltfLoader = new GLTFLoader();
 
+// three.js r128 samples every map with the first UV set (occlusion with the second) and ignores `texCoord`.
+// The loader notes which set each map of a material asks for, and applyUvSets patches the shader to use it (spec §22.11).
+_gltfLoader.register(parser => ({
+  name: 'svj_uv_sets',
+  extendMaterialParams(index, params){
+    const m = parser.json.materials[index], pbr = m.pbrMetallicRoughness || {}, sets = {};
+    [['map', pbr.baseColorTexture], ['roughnessMap', pbr.metallicRoughnessTexture], ['metalnessMap', pbr.metallicRoughnessTexture],
+     ['normalMap', m.normalTexture], ['aoMap', m.occlusionTexture], ['emissiveMap', m.emissiveTexture]]
+      .forEach(([slot, info]) => { if(info) sets[slot] = info.texCoord || 0; });
+    params.userData = Object.assign({}, params.userData, {svjUvSets: sets});
+    return Promise.resolve();
+  }
+}));
+
+const UV_CHUNKS = { map:['map_fragment'], roughnessMap:['roughnessmap_fragment'], metalnessMap:['metalnessmap_fragment'],
+  normalMap:['normalmap_pars_fragment','normal_fragment_maps'], aoMap:['aomap_fragment'], emissiveMap:['emissivemap_fragment'] };
+const uvAttribute = n => n===0 ? 'uv' : n===1 ? 'uv2' : 'texcoord_'+n;       // as GLTFLoader names them
+
+function applyUvSets(material, geometry){
+  const sets = material.userData.svjUvSets; if(!sets) return;
+  // what r128 does by itself: uv (with the texture transform) for every map but occlusion, which reads uv2
+  const patch = Object.entries(sets).filter(([slot, n]) => material[slot] && n !== (slot==='aoMap' ? 1 : 0) && geometry.attributes[uvAttribute(n)]);
+  if(!patch.length) return;
+  const extra = [...new Set(patch.map(p => p[1]))];
+  material.defines = Object.assign({}, material.defines, {USE_UV: ''});
+  material.onBeforeCompile = shader => {
+    const decl = extra.map(n => `varying vec2 vUvSet${n};`).join('\n');
+    const attr = extra.filter(n => n > 0).map(n => n===1
+      ? '#if !defined(USE_LIGHTMAP) && !defined(USE_AOMAP)\nattribute vec2 uv2;\n#endif' : `attribute vec2 texcoord_${n};`).join('\n');
+    shader.vertexShader = attr + '\n' + decl + '\n' + shader.vertexShader.replace('#include <uv_vertex>',
+      '#include <uv_vertex>\n' + extra.map(n => `vUvSet${n} = ${uvAttribute(n)};`).join('\n'));
+    let fs = shader.fragmentShader;
+    patch.forEach(([slot, n]) => UV_CHUNKS[slot].forEach(chunk => {
+      fs = fs.replace(`#include <${chunk}>`, THREE.ShaderChunk[chunk].replace(/\bvUv2?\b/g, 'vUvSet'+n));
+    }));
+    shader.fragmentShader = decl + '\n' + fs;
+  };
+  material.customProgramCacheKey = () => 'svj-uv ' + patch.map(p => p.join(':')).join(' ');
+}
+
 // glTF default (Y-up, -Z-forward) is native Three.js space, so no extra
 // rotation is needed. Physics data was converted by vec2three(), so the
 // procedural geometry and loaded meshes share the same Three.js space.
@@ -3064,6 +3111,8 @@ function loadGLTFBuffer(meshId, data, fileName, isGlb) {
         m.userData._origOpacity     = m.opacity;
         m.userData._origTransparent = m.transparent;
         m.userData._origDepthWrite  = m.depthWrite;
+        applyUvSets(m, child.geometry);
+        if('envMapIntensity' in m) m.envMapIntensity = 0.45;   // the lights already fill in; more burns out white paint
       });
     });
     // Apply current global mesh opacity setting
@@ -3554,7 +3603,7 @@ function buildCollision(data, h){
 function updateCollision(X){
   if(!collState) return;
   const hit = new Set(); collClashes(DATA, X, 0).forEach(k => { hit.add(k.a); hit.add(k.b); });
-  collState.items.forEach(it => it.obj.material.color.set(hit.has(it.id) ? 0xff3b3b : 0xff6ad5));
+  collState.items.forEach(it => it.obj.material.color.set(hit.has(it.id) ? 0xff3b3b : 0xff6ad5).convertSRGBToLinear());
 }
 function collReadout(X){
   if(!collState) return '';
@@ -3868,7 +3917,22 @@ window.addEventListener('resize', ()=>{
 });
 
 // Animate
-function animate(){requestAnimationFrame(animate);if(renderer&&scene&&camera)renderer.render(scene,camera);}
+/* The viewer's own colours are written as sRGB hex values, and the output is sRGB: decode each of its materials once.
+   Loaded meshes are left alone, their loaders already give linear factors. */
+function linearizeOwnColours(){
+  Object.entries(groups||{}).forEach(([name, group]) => { if(name==='meshes') return; group.traverse(o => {
+    const m = o.material; if(!m || m.userData.linear) return;
+    m.userData.linear = true;
+    ['color','emissive','specular'].forEach(k => { if(m[k]) m[k].convertSRGBToLinear(); });
+    const vc = m.vertexColors && o.geometry.attributes.color;
+    if(vc && !o.geometry.userData.linear){
+      const c = new THREE.Color(); o.geometry.userData.linear = true;
+      for(let i=0;i<vc.count;i++){ c.fromBufferAttribute(vc,i).convertSRGBToLinear(); vc.setXYZ(i,c.r,c.g,c.b); }
+      vc.needsUpdate = true;
+    }
+  }); });
+}
+function animate(){requestAnimationFrame(animate);if(renderer&&scene&&camera){linearizeOwnColours();renderer.render(scene,camera);}}
 
 
 // Preset camera views

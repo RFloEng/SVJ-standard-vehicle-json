@@ -7,7 +7,8 @@ Writes a USD stage that follows the SVJ rules for USD assets:
   * the node hierarchy as Xform prims with the node transforms,
   * a node named `SVJ::category::id` becomes the prim `SVJ__category__id` carrying the attribute
     `svj:node = "SVJ::category::id"` (also taken from a node's `extras.svj_node`),
-  * triangle meshes (modes 4, 5, 6) as UsdGeomMesh with normals and the first UV set,
+  * triangle meshes (modes 4, 5, 6) as UsdGeomMesh with normals and all their UV sets, `st`, `st1`, … (spec §22.11:
+    `st` is the set of the base colour texture; V is flipped on every one),
   * the base colour, metallic and roughness factors as a UsdPreviewSurface material,
   * textures (base colour, normal, metallic-roughness, occlusion, emissive) as UsdUVTexture shaders wired into that material:
     the images are written to `<name>_textures/` beside a .usd / .usda / .usdc file, or packed inside a .usdz.
@@ -171,7 +172,15 @@ def convert(src, dst, root_name="Root"):
         images[img_index] = f"./{os.path.basename(tex_dir)}/{fname}"
         return images[img_index]
 
-    def texture(mat, slot, info, outputs, scale=None, bias=None, srgb=False):
+    def uv_name(index, n):
+        """Primvar name of TEXCOORD_n under a material (spec §22.11): the base colour's set is `st` and swaps places with set 0."""
+        mats = gltf.get("materials") or []
+        m = mats[index] if index is not None and index < len(mats) else {}
+        base = ((m.get("pbrMetallicRoughness") or {}).get("baseColorTexture") or {}).get("texCoord", 0)
+        n = base if n == 0 else 0 if n == base else n
+        return f"st{n}" if n else "st"
+
+    def texture(mat, index, slot, info, outputs, scale=None, bias=None, srgb=False):
         """Add a UsdUVTexture for the glTF textureInfo `info`; returns the shader or None."""
         texs = gltf.get("textures") or []
         tex = texs[info["index"]] if isinstance(info, dict) and isinstance(info.get("index"), int) and info["index"] < len(texs) else None
@@ -182,15 +191,14 @@ def convert(src, dst, root_name="Root"):
         rel = image_file(tex["source"])
         if rel is None:
             return None
-        if info.get("texCoord", 0):
-            notes.append(f"texture '{slot}' uses TEXCOORD_{info['texCoord']}; only the first UV set is converted")
         if (info.get("extensions") or {}).get("KHR_texture_transform"):
             notes.append(f"texture '{slot}': KHR_texture_transform is not converted")
         base = str(mat.GetPath())
-        reader = UsdShade.Shader.Define(stage, f"{base}/st_reader")
+        varname = uv_name(index, info.get("texCoord", 0))
+        reader = UsdShade.Shader.Define(stage, f"{base}/{varname}_reader")
         if not reader.GetPrim().GetAttribute("inputs:varname"):
             reader.CreateIdAttr("UsdPrimvarReader_float2")
-            reader.CreateInput("varname", Sdf.ValueTypeNames.Token).Set("st")
+            reader.CreateInput("varname", Sdf.ValueTypeNames.Token).Set(varname)
             reader.CreateOutput("result", Sdf.ValueTypeNames.Float2)
         samplers = gltf.get("samplers") or []
         sampler = samplers[tex["sampler"]] if isinstance(tex.get("sampler"), int) and tex["sampler"] < len(samplers) else {}
@@ -233,25 +241,25 @@ def convert(src, dst, root_name="Root"):
             inp = sh.GetInput(name) or sh.CreateInput(name, typ)
             inp.ConnectToSource(tex.ConnectableAPI(), out)
 
-        t = texture(mat, "baseColor", pbr.get("baseColorTexture"), {"rgb": F3, "a": F1}, scale=(*col[:3], 1.0), srgb=True)
+        t = texture(mat, index, "baseColor", pbr.get("baseColorTexture"), {"rgb": F3, "a": F1}, scale=(*col[:3], 1.0), srgb=True)
         if t:
             wire("diffuseColor", t, "rgb", Sdf.ValueTypeNames.Color3f)
             if m.get("alphaMode", "OPAQUE") != "OPAQUE":
                 wire("opacity", t, "a", F1)
-        t = texture(mat, "metallicRoughness", pbr.get("metallicRoughnessTexture"), {"g": F1, "b": F1})
+        t = texture(mat, index, "metallicRoughness", pbr.get("metallicRoughnessTexture"), {"g": F1, "b": F1})
         if t:                                                 # glTF packs roughness in G and metallic in B, each times its factor
             t.CreateInput("scale", Sdf.ValueTypeNames.Float4).Set(Gf.Vec4f(1.0, float(pbr.get("roughnessFactor", 1.0)), float(pbr.get("metallicFactor", 1.0)), 1.0))
             wire("roughness", t, "g", F1)
             wire("metallic", t, "b", F1)
         nt = m.get("normalTexture")
         k = 2.0 * (nt or {}).get("scale", 1.0)
-        t = texture(mat, "normal", nt, {"rgb": F3}, scale=(k, k, 2.0, 1.0), bias=(-1.0, -1.0, -1.0, 0.0))
+        t = texture(mat, index, "normal", nt, {"rgb": F3}, scale=(k, k, 2.0, 1.0), bias=(-1.0, -1.0, -1.0, 0.0))
         if t:
             wire("normal", t, "rgb", Sdf.ValueTypeNames.Normal3f)
-        t = texture(mat, "occlusion", m.get("occlusionTexture"), {"r": F1})
+        t = texture(mat, index, "occlusion", m.get("occlusionTexture"), {"r": F1})
         if t:
             wire("occlusion", t, "r", F1)
-        t = texture(mat, "emissive", m.get("emissiveTexture"), {"rgb": F3}, scale=(*(m.get("emissiveFactor") or [1.0, 1.0, 1.0])[:3], 1.0), srgb=True)
+        t = texture(mat, index, "emissive", m.get("emissiveTexture"), {"rgb": F3}, scale=(*(m.get("emissiveFactor") or [1.0, 1.0, 1.0])[:3], 1.0), srgb=True)
         if t:
             wire("emissiveColor", t, "rgb", Sdf.ValueTypeNames.Color3f)
         materials[index] = (mat, col)
@@ -273,13 +281,14 @@ def convert(src, dst, root_name="Root"):
             ntri = len(idx) // 3
             idx = [int(i) for i in idx[:ntri * 3]]
             nrm = read_accessor(gltf, buffers, attrs["NORMAL"]) if "NORMAL" in attrs else None
-            uv = read_accessor(gltf, buffers, attrs["TEXCOORD_0"]) if "TEXCOORD_0" in attrs else None
+            uvs = {uv_name(prim.get("material"), int(k[9:])): read_accessor(gltf, buffers, attrs[k])
+                   for k in sorted(attrs) if re.fullmatch(r"TEXCOORD_\d+", k)}
             used = sorted(set(idx))
             if len(used) < len(pts):                      # primitives often share one vertex buffer: keep only the vertices this one uses
                 remap = {old: new for new, old in enumerate(used)}
                 pts = [pts[i] for i in used]
                 nrm = [nrm[i] for i in used] if nrm else None
-                uv = [uv[i] for i in used] if uv else None
+                uvs = {name: [uv[i] for i in used] for name, uv in uvs.items()}
                 idx = [remap[i] for i in idx]
             mesh = UsdGeom.Mesh.Define(stage, f"{parent_path}/mesh_{j}")
             mesh.CreatePointsAttr(Vt.Vec3fArray([Gf.Vec3f(*p) for p in pts]))
@@ -292,8 +301,8 @@ def convert(src, dst, root_name="Root"):
             if nrm:
                 mesh.CreateNormalsAttr(Vt.Vec3fArray([Gf.Vec3f(*n) for n in nrm]))
                 mesh.SetNormalsInterpolation("vertex")
-            if uv:
-                st = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray, UsdGeom.Tokens.vertex)
+            for name, uv in uvs.items():
+                st = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar(name, Sdf.ValueTypeNames.TexCoord2fArray, UsdGeom.Tokens.vertex)
                 st.Set(Vt.Vec2fArray([Gf.Vec2f(u, 1.0 - v) for u, v in uv]))          # glTF's V runs down, USD's up
             mat, col = material(prim.get("material"))
             UsdShade.MaterialBindingAPI.Apply(mesh.GetPrim()).Bind(mat)
