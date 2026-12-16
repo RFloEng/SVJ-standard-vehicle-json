@@ -31,10 +31,6 @@ def steer_deg(doc, wheel_angle):
     return [math.degrees(_right_steer(doc, s, r["transforms"])) for s in ("FL", "FR")]
 
 
-def test_checker_in_sync():
-    assert (REPO_ROOT / "tools" / "steering_check.py").read_text() == (REPO_ROOT / "svj-py" / "svj" / "steeringcheck.py").read_text()
-
-
 @pytest.mark.parametrize("key", sorted(FILES))
 def test_shipped_files_are_consistent(key):
     assert check(load(key)) == ([], [])

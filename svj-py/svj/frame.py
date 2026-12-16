@@ -204,10 +204,7 @@ def _find(node, key):
 def tyres_to_iso(doc):
     """Rewrite every tyre set declared `axis_system: SAE_J670` to ISO signs (an undeclared set in a file below 0.109 is
     taken as SAE when its pKy1 is negative). Returns (new_doc, names of the sets rewritten)."""
-    try:
-        from svj.tiremodel import to_iso_set
-    except ImportError:
-        from tire_model import to_iso_set
+    from svj.tiremodel import to_iso_set
     out = copy.deepcopy(doc)
     old = _version_tuple((out.get("_metadata") or {}).get("version")) < (0, 109)
     done = []

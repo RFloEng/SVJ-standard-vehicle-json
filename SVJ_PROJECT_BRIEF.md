@@ -35,7 +35,7 @@ tools/migrate_suspension.py, suspension_view.py, anti_roll_bar.py, leaf_pack.py,
 tools/validate_override.py              Override resolution + validation (v0.98)
 tools/integrity_check.py                glTF visual binding checks (v0.99.2)
 viewer/svj_viewer_v5.0.html             Interactive viewer/editor: multi-axle layout, performance tab, mesh fitting, poses panel, unified-suspension reader, combinations, collision proxies
-svj-py/                                 Python library with CLI (0.2.0); mirrors of the tools/ checkers in svj-py/svj/ (sync enforced by tests)
+svj-py/                                 Python library with CLI (0.2.0); svj-py/svj/ holds the code; most tools/*.py are wrappers around it
 templates/mazda_mx5_nd2_2024.svj.json   Full vehicle template (unified suspension)
 proposals/                              Historical design proposals (read-only)
 ```
@@ -85,7 +85,7 @@ Spec §23, all optional and backward-compatible:
 - **`suspension_couplings`** (§23.5) — equalizer_rocker, walking_beam, trunnion_spring, pneumatic_circuit, hydraulic_circuit, custom; corners reference them via `spring.coupling_ref`
 - **New system_types** swing_axle, parallelogram, pendulum_axle; **spring types** rubber_torsion, rubber_block, hydropneumatic, hydraulic, none (+ leaf end type/friction, hydropneumatic block); **damper types** hydraulic_strut, none; **axle_body** portal_drop, hub_reduction_ratio, pendulum fields; **link types** torque_rod, pivot
 - `vehicle_info.wheel_formula` / `vehicle_class`; `differentials[].axle_ref`, `location: inter_axle`, `through_drive`; truck tyre `size_code`s
-- **`tools/multiaxle_check.py`** — cross-reference rules (§23.7), run by `validate.py` and `validate_override.py`; identical copy in `svj-py/svj/multiaxle.py` (a test enforces sync)
+- **`tools/multiaxle_check.py`** — cross-reference rules (§23.7), run by `validate.py` and `validate_override.py`; the code is in `svj-py/svj/multiaxle.py`
 - **`svj-py` 0.2.0** — `stations`, alias-aware `corner()`, `axles`, `axle_count`, `wheel_count`, `tyre_count`, `wheel_formula`, `suspension_couplings`; CLI `info` shows axles and couplings
 - **Viewer v4.0** — renders any station set, dual wheels and coupling pivots/beams; axles and couplings panels; camera fits vehicle length
 - **Viewer v4.1** — axle beams, frame rails / backbone, 3D axle labels, lift axles raised toggle, circuit links; top-view axle layout diagram; Station & Axle panel; axle/wheel editor (add/remove axle, X, track, steered/driven/liftable, single/dual, dual spacing) with whole-document undo
@@ -189,7 +189,7 @@ python tools/integrity_check.py examples/formula_f1_2025_aero.svj.json --strict
 python tools/validate_override.py examples/bmw_e30_325i_quick_rack.svj-override.json
 # Combination files (also validates the assembled composite):
 python tools/validate.py examples/attachments/tractor_semi_trailer.svj-combination.json
-# Python library tests (also checks tools/ and svj-py checker copies are in sync):
+# Python library tests (also checks the tools/ wrappers):
 cd svj-py && python -m pytest -q
 ```
 
@@ -197,5 +197,5 @@ cd svj-py && python -m pytest -q
 
 1. **Read the spec first** for any section you're modifying — it's the source of truth.
 2. **Change spec text → update schema → update examples → validate** — always in this order.
-3. **Mirrored checkers:** each `tools/*_check.py` has an identical copy in `svj-py/svj/`; edit both (a test enforces sync).
+3. **One source:** the code lives in `svj-py/svj/`; a `tools/*.py` with a library module is only a wrapper. Edit the library module. `svj-py/tests/test_tool_wrappers.py` lists the pairs.
 4. **Record the change** in `CHANGELOG.md` and bump `_metadata.version` handling in `tools/validate.py` for any spec/schema release.

@@ -24,10 +24,7 @@ import math
 import re
 import sys
 
-try:                                           # inside svj-py
-    from svj.multibody import infer_joint_types
-except ImportError:                            # running from tools/
-    from multibody_check import infer_joint_types
+from svj.multibody import infer_joint_types
 
 SPECIAL = ("x_", "_")
 Q_ID = [0.0, 0.0, 0.0, 1.0]

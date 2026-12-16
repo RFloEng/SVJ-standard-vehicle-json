@@ -21,7 +21,7 @@ Every item of the report has a status:  exact | converted | assumed | lost
   assumed    a value had to be chosen (always marked, and `_est` in the SVJ output)
   lost       the target format has no place for it (the item is named, with the reason)
 
-Pure Python, no dependencies. Mirrored byte for byte as svj-py/svj/chronoconvert.py.
+Pure Python, no dependencies.
 """
 from __future__ import annotations
 
@@ -871,10 +871,7 @@ SCALING_NAMES = ("LFZO", "LCX", "LMUX", "LEX", "LKX", "LHX", "LVX", "LXAL", "LCY
 def _tire_pacejka_iso(pj, camber):
     """SAE-sign Pacejka block -> ISO 8855 (spec 11.6, tire_model.to_iso_set); `camber` is 'faithful' (keep Chrono's gamma
     sign) or 'physical' (also mirror_camber)."""
-    try:
-        from svj import tiremodel as tm
-    except ImportError:
-        import tire_model as tm
+    from svj import tiremodel as tm
     out = tm.to_iso_set(pj)
     if camber == "physical":
         out = tm.mirror_camber(out)
@@ -1400,12 +1397,8 @@ def finish_steering(doc, rep):
     """Fill steering.overall_ratio and x_chrono.steering from the loop solver (needs the whole document)."""
     if "steering" not in doc:
         return
-    try:
-        from svj import loopsolver as ls
-        from svj import steeringcheck as sc
-    except ImportError:
-        import loop_solver as ls
-        import steering_check as sc
+    from svj import loopsolver as ls
+    from svj import steeringcheck as sc
     s = rep.steers[0]
     gj = s.gear_joint
     delta = 0.002 if s.kind == "rack_and_pinion" else 0.01          # m of rack travel or rad of sector angle

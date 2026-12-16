@@ -23,12 +23,8 @@ import json
 import math
 import sys
 
-try:                                           # inside svj-py
-    from svj import loopsolver as ls
-    from svj.frame import frame_of, ISO
-except ImportError:                            # running from tools/
-    import loop_solver as ls
-    from convert_frame import frame_of, ISO
+from svj import loopsolver as ls
+from svj.frame import frame_of, ISO
 
 REL_TOL = 0.02          # derived convenience fields
 GEOMETRY_TOL = 0.10     # solved geometry against the stated overall ratio

@@ -30,10 +30,6 @@ def has(doc, text):
     return any(text in f for f in findings(doc))
 
 
-def test_checker_in_sync():
-    assert (REPO_ROOT / "tools" / "reference_check.py").read_text() == (REPO_ROOT / "svj-py" / "svj" / "referencecheck.py").read_text()
-
-
 def test_eigenvalues():
     assert _eigs(((2, 0, 0), (0, 1, 0), (0, 0, 3))) == pytest.approx([1, 2, 3])
     assert _eigs(((2, 1, 0), (1, 2, 0), (0, 0, 5))) == pytest.approx([1, 3, 5])

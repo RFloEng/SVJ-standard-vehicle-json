@@ -32,10 +32,6 @@ def warnings_of(**sections):
     return w
 
 
-def test_checker_in_sync():
-    assert (REPO_ROOT / "tools" / "powertrain_check.py").read_text() == (REPO_ROOT / "svj-py" / "svj" / "powertrain.py").read_text()
-
-
 def test_clean_declaration_has_no_findings():
     gb = {"ratios": [3.5, 2.0, 1.4, 1.0], "shift_points": [[6000, 0], [6000, 3000], [6000, 3200], [0, 3300]]}
     assert warnings_of(engine=engine(), gearbox=gb, clutch={"type": "torque_converter", "torque_converter": converter_data()}) == []

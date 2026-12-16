@@ -17,10 +17,7 @@ import json
 import math
 import sys
 
-try:                                           # inside svj-py
-    from svj import constraints as cc
-except ImportError:                            # running from tools/
-    import constraints_check as cc
+from svj import constraints as cc
 
 TYPES = ("sphere", "box", "cylinder")
 OVERLAP_WARN = 1e-3                            # m; interpenetration beyond this in a pose is reported

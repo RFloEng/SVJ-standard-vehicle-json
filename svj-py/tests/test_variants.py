@@ -23,10 +23,6 @@ def errs(doc):
     return check(doc)[0]
 
 
-def test_checker_in_sync():
-    assert (REPO_ROOT / "tools" / "variant_check.py").read_text() == (REPO_ROOT / "svj-py" / "svj" / "variants.py").read_text()
-
-
 def test_template_variants_are_clean():
     d = load()
     assert [v["id"] for v in d["variants"]] == ["turbo_kit", "high_front_roll_centre"]

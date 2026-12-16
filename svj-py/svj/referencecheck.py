@@ -25,14 +25,9 @@ import json
 import math
 import sys
 
-try:                                           # inside svj-py
-    from svj import constraints as cc
-    from svj import loopsolver as ls
-    from svj.frame import frame_of, ISO
-except ImportError:                            # running from tools/
-    import constraints_check as cc
-    import loop_solver as ls
-    from convert_frame import frame_of, ISO
+from svj import constraints as cc
+from svj import loopsolver as ls
+from svj.frame import frame_of, ISO
 
 G = 9.81
 BALANCE_TOL = 0.20          # spring support against sprung weight, per axle

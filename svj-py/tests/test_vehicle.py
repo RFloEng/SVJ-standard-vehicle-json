@@ -249,12 +249,6 @@ class TestMultiAxle:
         errors = validate(data)
         assert any("mixes legacy corner names" in e for e in errors)
 
-    def test_multiaxle_checker_in_sync(self):
-        tools_copy = REPO_ROOT / "tools" / "multiaxle_check.py"
-        lib_copy = REPO_ROOT / "svj-py" / "svj" / "multiaxle.py"
-        assert tools_copy.read_text() == lib_copy.read_text(), "tools/multiaxle_check.py and svj/multiaxle.py differ"
-
-
 MAN_TIPPER = EXAMPLES_DIR / "man_tgs_32_430_8x4_twin_steer_tipper.svj.json"
 
 
@@ -333,11 +327,6 @@ def _diff_control_doc():
 class TestDifferentialControl:
     """v0.99.3: lock_control and transfer_case.coupling."""
 
-    def test_checker_in_sync(self):
-        tools_copy = REPO_ROOT / "tools" / "drivetrain_check.py"
-        lib_copy = REPO_ROOT / "svj-py" / "svj" / "drivetrain.py"
-        assert tools_copy.read_text() == lib_copy.read_text(), "tools/drivetrain_check.py and svj/drivetrain.py differ"
-
     def test_example_is_clean(self):
         from svj.drivetrain import check
         doc = _diff_control_doc()
@@ -404,11 +393,6 @@ class TestMultibody:
     def _doc(self):
         with open(LEGACY_BMW, encoding="utf-8") as f:
             return json.load(f)
-
-    def test_checker_in_sync(self):
-        a = (REPO_ROOT / "tools" / "multibody_check.py").read_text()
-        b = (REPO_ROOT / "svj-py" / "svj" / "multibody.py").read_text()
-        assert a == b, "tools/multibody_check.py and svj/multibody.py differ"
 
     def test_shipped_files_are_clean(self):
         from svj.multibody import check
@@ -546,11 +530,6 @@ def _doc(path):
 
 class TestConstraints:
     """v0.99.5: constraints[], poses[], forward kinematics, per-pose CG / inertia, actuator reach."""
-
-    def test_checker_in_sync(self):
-        a = (REPO_ROOT / "tools" / "constraints_check.py").read_text()
-        b = (REPO_ROOT / "svj-py" / "svj" / "constraints.py").read_text()
-        assert a == b, "tools/constraints_check.py and svj/constraints.py differ"
 
     def test_examples_validate_and_are_clean(self):
         from svj.constraints import check
@@ -1009,11 +988,6 @@ TRUCK6X4 = LEGACY_TRUCK
 class TestSuspensionView:
     """v0.99.8: the authored suspension expanded into the §24 body / joint model."""
 
-    def test_view_in_sync(self):
-        a = (REPO_ROOT / "tools" / "suspension_view.py").read_text()
-        b = (REPO_ROOT / "svj-py" / "svj" / "suspension_view.py").read_text()
-        assert a == b, "tools/suspension_view.py and svj/suspension_view.py differ"
-
     def test_quaternion_rotates_z_onto_axis(self):
         import math
         from svj.constraints import apply, quat_to_mat
@@ -1244,11 +1218,6 @@ def _migrated(path):
 class TestUnifiedSuspension:
     """v0.100: wheel stations as bodies, joints and elements; the migration from the corner section."""
 
-    def test_migration_in_sync(self):
-        a = (REPO_ROOT / "tools" / "migrate_suspension.py").read_text()
-        b = (REPO_ROOT / "svj-py" / "svj" / "migrate_suspension.py").read_text()
-        assert a == b, "tools/migrate_suspension.py and svj/migrate_suspension.py differ"
-
     def test_legacy_files_still_validate_with_a_deprecation_warning(self):
         d = json.loads(LEGACY_BMW.read_text(encoding="utf-8"))
         warnings = validate(d, schema_path=SCHEMA)
@@ -1463,11 +1432,6 @@ class TestUnifiedSuspension:
 
 
 class TestLoopSolver:
-    def test_solver_in_sync(self):
-        a = (REPO_ROOT / "tools" / "loop_solver.py").read_text()
-        b = (REPO_ROOT / "svj-py" / "svj" / "loopsolver.py").read_text()
-        assert a == b, "tools/loop_solver.py and svj/loopsolver.py differ"
-
     @staticmethod
     def _arm():
         """A control arm hinged to the chassis about a longitudinal axis (y rotation axis at x = 0), wheel centre 0.5 m out."""
@@ -1566,11 +1530,6 @@ class TestLoopSolver:
 
 class TestAttachments:
     ATT = EXAMPLES_DIR / "attachments"
-
-    def test_assembler_in_sync(self):
-        a = (REPO_ROOT / "tools" / "assemble.py").read_text()
-        b = (REPO_ROOT / "svj-py" / "svj" / "assemble.py").read_text()
-        assert a == b, "tools/assemble.py and svj/assemble.py differ"
 
     def test_role_table_is_symmetric(self):
         from svj.assemble import ROLE_MATES
@@ -1728,11 +1687,6 @@ class TestLeafPack:
     P = dict(id="lp", axle="axle", x_front=-0.6, x_rear=0.6, seat_x=0.0, y=0.5, z=-0.2, leaves=6, width=0.07,
              thickness=0.008, mass=24.0, arch=0.08)
 
-    def test_generator_in_sync(self):
-        a = (REPO_ROOT / "tools" / "leaf_pack.py").read_text(encoding="utf-8").splitlines()
-        b = (REPO_ROOT / "svj-py" / "svj" / "leafpack.py").read_text(encoding="utf-8").splitlines()
-        assert a == b
-
     def test_chain_reproduces_the_cantilever_deflection_for_any_segment_count(self):
         from svj.leafpack import bending_stiffness, leaf_pack
         for m in (1, 2, 4, 9):
@@ -1797,11 +1751,6 @@ class TestTorsionBeam:
         return {"_metadata": {"version": "0.101"}, "chassis": {"mass_bodies": bodies}, "constraints": cons,
                 "wheel_stations": stations}, r
 
-    def test_generator_in_sync(self):
-        a = (REPO_ROOT / "tools" / "torsion_beam.py").read_text(encoding="utf-8").splitlines()
-        b = (REPO_ROOT / "svj-py" / "svj" / "torsionbeam.py").read_text(encoding="utf-8").splitlines()
-        assert a == b
-
     def test_twist_rate_follows_the_section(self):
         from svj.torsionbeam import torsion_constant, twist_rate, roll_rate
         j = (0.30 + 0.10) * 0.003 ** 3 / 3
@@ -1853,11 +1802,6 @@ class TestCollisionProxies:
             {"id": "hinge_arm", "type": "joint", "joint_type": "revolute", "body_a": "chassis", "body_b": "arm", "frame_a": fr, "frame_b": fr},
             {"id": "hinge_lid", "type": "joint", "joint_type": "revolute", "body_a": "arm", "body_b": "lid", "frame_a": fr, "frame_b": fr}],
                 "poses": [{"id": "folded", "values": {"hinge_arm": 3.141592653589793}}]}
-
-    def test_checker_in_sync(self):
-        a = (REPO_ROOT / "tools" / "collision_check.py").read_text(encoding="utf-8").splitlines()
-        b = (REPO_ROOT / "svj-py" / "svj" / "collision.py").read_text(encoding="utf-8").splitlines()
-        assert a == b
 
     def test_reference_pose_is_clear_and_a_folded_lid_overlaps(self):
         from svj.collision import clashes
@@ -1924,11 +1868,6 @@ class TestAntiRollBarGenerator:
         doc["constraints"] += r["constraints"]
         doc["anti_roll_bars"] = [r["anti_roll_bar"]]
         return doc, r
-
-    def test_generator_in_sync(self):
-        a = (REPO_ROOT / "tools" / "anti_roll_bar.py").read_text(encoding="utf-8").splitlines()
-        b = (REPO_ROOT / "svj-py" / "svj" / "antirollbar.py").read_text(encoding="utf-8").splitlines()
-        assert a == b
 
     def test_rates_follow_the_section_and_levers(self):
         from svj.antirollbar import bar_rate, drop_link_rate, polar_moment
@@ -2013,11 +1952,6 @@ class TestAdjustmentsAndSetups:
                            {"id": "track", "set": {"constraints[spring_fl].preload": 500.0, "constraints[spring_fr].preload": 500.0,
                                                    "wheel_stations[FL].tire.pressure": 220000.0}}],
                 "active_setup": "base"}
-
-    def test_checker_in_sync(self):
-        a = (REPO_ROOT / "tools" / "setup_check.py").read_text(encoding="utf-8").splitlines()
-        b = (REPO_ROOT / "svj-py" / "svj" / "setups.py").read_text(encoding="utf-8").splitlines()
-        assert a == b
 
     def test_paths(self):
         from svj.setups import get_path, set_path, parse_path
@@ -2128,11 +2062,6 @@ class TestTireModel:
             else:
                 s["pacejka"][g] = v
         return s
-
-    def test_checker_in_sync(self):
-        a = (REPO_ROOT / "tools" / "tire_model.py").read_text(encoding="utf-8").splitlines()
-        b = (REPO_ROOT / "svj-py" / "svj" / "tiremodel.py").read_text(encoding="utf-8").splitlines()
-        assert a == b
 
     def test_parameters_from_the_tyre_set(self):
         from svj.tiremodel import params

@@ -107,7 +107,7 @@ A vehicle can now carry **physical, articulated parts**: doors, hood, tilt cab, 
 "poses": [ { "id": "transport" }, { "id": "loader_dump", "values": { "hinge_loader_boom": 0.9, "hinge_loader_bucket": -0.8 } } ]
 ```
 
-`python tools/constraints_check.py --poses examples/skeleton_tractor_loader_hitch.svj.json` prints the CG, inertia and element lengths of every pose. `tools/constraints_check.py` runs from `tools/validate.py` (mirrored in `svj-py`, with `Vehicle.pose_cg()`, `pose_inertia()`, `element_lengths()`, `body_transforms()`). Contacts, latches, linked joints and attachments in their own files are planned; viewer animation of poses is the next step. Details: [`spec/SVJ_Spec.md` §24](spec/SVJ_Spec.md), [`proposals/svj_articulated_parts_proposal.md`](proposals/svj_articulated_parts_proposal.md).
+`python tools/constraints_check.py --poses examples/skeleton_tractor_loader_hitch.svj.json` prints the CG, inertia and element lengths of every pose. `tools/constraints_check.py` runs from `tools/validate.py` (the code is `svj.constraints` in `svj-py`, with `Vehicle.pose_cg()`, `pose_inertia()`, `element_lengths()`, `body_transforms()`). Contacts, latches, linked joints and attachments in their own files are planned; viewer animation of poses is the next step. Details: [`spec/SVJ_Spec.md` §24](spec/SVJ_Spec.md), [`proposals/svj_articulated_parts_proposal.md`](proposals/svj_articulated_parts_proposal.md).
 
 ---
 
@@ -144,7 +144,7 @@ Auditing the a game → SVJ converter against 1,398 the game cars showed two AWD
 
 Alongside it, tooling for the older v0.96 multibody fields (`joint_type`, `body_ref`, marker orientations) was completed:
 
-- **`tools/drivetrain_check.py`** and **`tools/multibody_check.py`** run automatically from `tools/validate.py` (mirrored in `svj-py`). The multibody checker verifies `body_ref` / `parent` / `outboard_ref` cross-references and unit quaternions, and defines one shared joint-type inference (spec §9.2.3.2) — `python tools/multibody_check.py --joints file.svj.json` prints every link's effective joints.
+- **`tools/drivetrain_check.py`** and **`tools/multibody_check.py`** run automatically from `tools/validate.py` (the code is in `svj-py`). The multibody checker verifies `body_ref` / `parent` / `outboard_ref` cross-references and unit quaternions, and defines one shared joint-type inference (spec §9.2.3.2) — `python tools/multibody_check.py --joints file.svj.json` prints every link's effective joints.
 - **Viewer v4.3** shows the coupling, the centre differential and every lock chain in the Powertrain tab, shows effective joint types in the Suspension tab and draws orientation frames in 3D. It also fixes a crash on files that use the marker form `{position, orientation}` for hardpoints.
 - **`examples/skeleton_awd_ondemand_diff_control.svj.json`** — a worked example. The control curves are illustrative.
 - Every example and the template were brought up to the then-current `_metadata.version` (each version is a strict superset of the previous one, so no content changed).

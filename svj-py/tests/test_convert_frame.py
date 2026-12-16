@@ -28,10 +28,6 @@ def rotate(q, v):
             v[2] + w * t[2] + (x * t[1] - y * t[0])]
 
 
-def test_checker_in_sync():
-    assert (REPO_ROOT / "tools" / "convert_frame.py").read_text() == (REPO_ROOT / "svj-py" / "svj" / "frame.py").read_text()
-
-
 def test_vector_and_declaration():
     assert flip_vector([1.0, 2.0, -3.0]) == [1.0, -2.0, 3.0]
     assert flip_vector([1, 0, 0]) == [1, 0, 0] and str(flip_vector([1, 0.0, 0.0])[1]) == "0.0"      # no negative zero

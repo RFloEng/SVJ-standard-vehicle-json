@@ -36,10 +36,6 @@ def warnings_of(engine, **extra):
     return w
 
 
-def test_checker_in_sync():
-    assert (REPO_ROOT / "tools" / "engine_check.py").read_text() == (REPO_ROOT / "svj-py" / "svj" / "engine.py").read_text()
-
-
 def test_clean_declaration_has_no_findings():
     assert warnings_of(v8()) == []
 

@@ -45,10 +45,6 @@ def validate(path):
     return r.stdout
 
 
-def test_converter_in_sync():
-    assert (REPO_ROOT / "tools" / "chrono_convert.py").read_bytes() == (REPO_ROOT / "svj-py" / "svj" / "chronoconvert.py").read_bytes()
-
-
 # ---- Chrono -> SVJ -----------------------------------------------------------------------------------------------------
 
 def test_synthetic_vehicle_validates_without_warnings(synth, tmp_path):

@@ -31,12 +31,8 @@ import math
 import os
 import sys
 
-try:                                           # inside svj-py
-    from svj import constraints as cc
-    from svj.frame import convert as _convert_frame, ISO as _ISO
-except ImportError:                            # running from tools/
-    import constraints_check as cc
-    from convert_frame import convert as _convert_frame, ISO as _ISO
+from svj import constraints as cc
+from svj.frame import convert as _convert_frame, ISO as _ISO
 
 # ── interface vocabulary ──────────────────────────────────────────────────────
 # role -> the role it mates with. A symmetric role mates with itself.

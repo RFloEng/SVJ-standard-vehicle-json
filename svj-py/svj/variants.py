@@ -29,10 +29,7 @@ import copy
 import json
 import sys
 
-try:                                           # inside svj-py
-    from svj import setups as sc
-except ImportError:                            # running from tools/
-    import setup_check as sc
+from svj import setups as sc
 
 _KINDS = ("remove", "replace", "set")
 

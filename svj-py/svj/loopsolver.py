@@ -34,12 +34,8 @@ import json
 import math
 import sys
 
-try:                                           # inside svj-py
-    from svj import constraints as cc
-    from svj.frame import frame_of, ISO
-except ImportError:                            # running from tools/
-    import constraints_check as cc
-    from convert_frame import frame_of, ISO
+from svj import constraints as cc
+from svj.frame import frame_of, ISO
 
 
 def _up(doc):

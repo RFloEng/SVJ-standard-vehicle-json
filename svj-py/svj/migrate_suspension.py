@@ -35,14 +35,9 @@ import math
 import re
 import sys
 
-try:                                           # inside svj-py
-    from svj import constraints as cc
-    from svj.multibody import infer_joint_types
-    from svj.suspension_view import _MAP_TYPE, _PREFIX, _hardpoint, _mean, _norm, _pos, _slug, _stations, _sub, quat_z_to
-except ImportError:                            # running from tools/
-    import constraints_check as cc
-    from multibody_check import infer_joint_types
-    from suspension_view import _MAP_TYPE, _PREFIX, _hardpoint, _mean, _norm, _pos, _slug, _stations, _sub, quat_z_to
+from svj import constraints as cc
+from svj.multibody import infer_joint_types
+from svj.suspension_view import _MAP_TYPE, _PREFIX, _hardpoint, _mean, _norm, _pos, _slug, _stations, _sub, quat_z_to
 
 VERSION = "0.100"
 UP = [0.0, 0.0, 1.0]                       # only |dot| is used, so the sign (ISO up, SAE down) does not matter
