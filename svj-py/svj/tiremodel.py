@@ -228,7 +228,7 @@ def forces(p, Fz, kappa=0.0, alpha=0.0, gamma=0.0, pressure=None, Vx=None, combi
         return dict(Cy=Cy, mu_y=mu_y, Dy=Dy, Kya=Kya, By=By, SVy=SVy, SHy=SHy, Fy0=Fy0)
 
     ly = lateral(gm)
-    Fy0, Kya, mu_y, Dy, By, Cy = ly["Fy0"], ly["Kya"], ly["mu_y"], ly["Dy"], ly["By"], ly["Cy"]
+    Fy0, Kya, mu_y, By, Cy = ly["Fy0"], ly["Kya"], ly["mu_y"], ly["By"], ly["Cy"]
 
     # combined slip (43-48, 67-74)
     def weights(gm, ly):

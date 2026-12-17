@@ -2,6 +2,8 @@
 
 Scope: spec v0.113, schema, `tools/`, `svj-py`, viewer v5.0, examples and template, docs. Baseline at review time: 511 tests pass, 2 skipped; `tools/validate.py` gives no error on any shipped vehicle file.
 
+**Status (2026-12-17):** every item below is done except these: the viewer is not yet split into modules (item 11, "later"), `Mx` of the tyre model (item 12, S15), and the module-name clash with STJ's `validate` (item 12, S14). Items 1–10, S5, S13, S16 and the P3 tidiness items (pyflakes in CI, the Chrono inertia note, the package-version rule) are in the repository.
+
 Findings are ordered by priority. **P1** is a bug that gives wrong results or breaks a promised workflow. **P2** is a gap that will mislead users or slow the project. **P3** is tidiness.
 
 ## P1: bugs

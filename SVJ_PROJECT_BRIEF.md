@@ -41,7 +41,7 @@ tools/migrate_suspension.py, suspension_view.py, anti_roll_bar.py, leaf_pack.py,
 tools/validate_override.py              Override resolution + validation (v0.98)
 tools/integrity_check.py                glTF visual binding checks (v0.99.2)
 viewer/svj_viewer_v5.0.html             Interactive viewer/editor: multi-axle layout, performance tab, mesh fitting, poses panel, unified-suspension reader, combinations, collision proxies
-svj-py/                                 Python library with CLI (0.2.0); svj-py/svj/ holds the code; most tools/*.py are wrappers around it
+svj-py/                                 Python library with CLI (0.3.0; `svj.SPEC_VERSION` is the spec version it implements); svj-py/svj/ holds the code; most tools/*.py are wrappers around it
 templates/mazda_mx5_nd2_2024.svj.json   Full vehicle template (unified suspension)
 proposals/                              Historical design proposals (read-only)
 ```

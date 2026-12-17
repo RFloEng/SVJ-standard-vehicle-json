@@ -456,7 +456,7 @@ def convert(src, dst):
         if not pts or not len(counts):
             return None
         flip = m.GetOrientationAttr().Get() == "leftHanded"
-        tris, face_of, corner_of, k = [], [], [], 0
+        tris, face_of, k = [], [], 0
         for f, c in enumerate(counts):
             for q in range(1, c - 1):
                 tri = (k, k + q, k + q + 1)

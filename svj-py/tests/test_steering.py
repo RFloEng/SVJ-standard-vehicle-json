@@ -1,5 +1,4 @@
 """Steering wheel placement, the wheel -> gear chain and the steering consistency checks (spec 8.5, 8.7, 25.4)."""
-import copy
 import json
 import math
 import sys

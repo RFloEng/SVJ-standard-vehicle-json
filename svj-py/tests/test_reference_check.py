@@ -1,8 +1,6 @@
 """Reference pose, spring law, chassis remainder, brakes, bushings and aero (spec 7.2.3, 7.4, 12.6, 13.3, 24.4, 24.5)."""
-import copy
 import glob
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -11,7 +9,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
-from svj.referencecheck import check, _eigs, _stations     # noqa: E402
+from svj.referencecheck import check, _eigs     # noqa: E402
 
 MX5 = REPO_ROOT / "templates" / "mazda_mx5_nd2_2024.svj.json"
 FF = REPO_ROOT / "examples" / "skeleton_ff_macpherson_torsion.svj.json"

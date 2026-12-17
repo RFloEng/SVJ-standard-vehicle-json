@@ -330,7 +330,6 @@ def apply_couplings(doc, vals):
             v[i] = x
             vals[jid] = v
 
-    explicit = set(vals)
     for _ in range(len(cps) + 1):
         changed = False
         for c in cps:

@@ -97,7 +97,10 @@ car = svj.load("templates/mazda_mx5_nd2_2024.svj.json")
 print(car.mass_total)                 # 1077.0
 print(car.topologies())               # {'FL': 'double_wishbone', ...}
 print(car.get("powertrain.engine.max_power"))
+print(svj.__version__, svj.SPEC_VERSION)   # the library version, and the spec version it implements
 ```
+
+The library has its own version number (`svj.__version__`), separate from the spec version (`svj.SPEC_VERSION`).
 
 ---
 

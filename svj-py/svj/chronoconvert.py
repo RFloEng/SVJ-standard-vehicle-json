@@ -26,7 +26,6 @@ Pure Python, no dependencies.
 from __future__ import annotations
 
 import argparse
-import copy
 import datetime
 import json
 import math
@@ -506,7 +505,6 @@ JOINT_TYPES = {"Lock": "fixed", "Revolute": "revolute", "Spherical": "spherical"
 def read_generic_suspension(d, rep, side_name, steering_ref):
     """ChGenericWheeledSuspension JSON (bodies, joints, distance constraints, TSDAs, RSDAs) -> SuspSide."""
     left = side_name == "L"
-    sidei = "Left" if left else "Right"
     S = SuspSide(side_name)
     camber = math.radians(d.get("Camber Angle (deg)", 0.0))
     toe = math.radians(d.get("Toe Angle (deg)", 0.0))
@@ -824,7 +822,6 @@ def tir_name_to_svj(name):
 
 def pac02_to_set(tir, rep, camber="physical"):
     """Chrono Pac02 .tir coefficients -> SVJ tyre set (ISO 8855 coefficients)."""
-    sets = {}
     used = set()
     pj = {g: {} for g, _ in _PJ_GROUPS}
     scaling = {}
@@ -911,7 +908,7 @@ def read_tire(data, name, rep, camber="physical"):
                 T["kz"] = v["Vertical Tire Stiffness [N/m]"]
                 s["construction"]["vertical_stiffness"] = T["kz"]
             s["construction"]["vertical_damping"] = v["Tire Vertical Damping [Ns/m]"]
-            L, X, A = P["Lateral"], P["Longitudinal"], P["Aligning"]
+            L, X, _ = P["Lateral"], P["Longitudinal"], P["Aligning"]
             s["tmeasy"] = {"Fz0": pn,
                            "dFy0": L["Initial Slopes dFy/dsy [N]"][0], "Fy_max": L["Maximum Fy Load [N]"][0],
                            "alpha_max": L["Slip sy at Maximum Fy"][0], "Fy_slide": L["Sliding Fy Load [N]"][0],
@@ -1250,7 +1247,6 @@ def _assemble(data, V, chassis, steers, stations, tire, engine_file, transmissio
 
     # chassis block
     left = [st for st in stations if st["side"] == "L"]
-    front, rear = [st for st in left if st["id"] == st["id"]][0], None
     ax_sorted = sorted(left, key=lambda s: -s["susp"].wheel["pos"][0])
     wheelbase = ax_sorted[0]["susp"].wheel["pos"][0] - ax_sorted[-1]["susp"].wheel["pos"][0]
     track = lambda s: 2 * abs(s["susp"].wheel["pos"][1])
@@ -1284,7 +1280,7 @@ def _assemble(data, V, chassis, steers, stations, tire, engine_file, transmissio
         I = m.get("inertia")
         if I and not (min(I["Ixx"], I["Iyy"], I["Izz"]) > 0 and I["Ixx"] + I["Iyy"] >= I["Izz"] and I["Iyy"] + I["Izz"] >= I["Ixx"]
                       and I["Ixx"] + I["Izz"] >= I["Iyy"]):
-            rep.add("assumed", m["id"], "the Chrono inertia violates the triangle inequality (not a physical rigid body); kept as given, the validator warns")
+            rep.add("assumed", m["id"], "the inertia in the Chrono source data violates the triangle inequality (not a physical rigid body); kept as given, the validator warns")
 
     meta = {"specification": "SVJ", "version": SVJ_VERSION, "coordinate_system": "ISO_8855", "units": "SI",
             "description": f"{V.get('Name', 'Chrono vehicle')} converted from a Project Chrono::Vehicle JSON model",
@@ -1445,7 +1441,6 @@ def _interp(pts, x):
 
 def _powertrain_and_driveline(doc, data, V, engine_file, transmission_file, rep):
     pt = {}
-    eng = trans = None
     if V.get("Powertrain"):
         engine_file = engine_file or V["Powertrain"].get("Engine Input File")
         transmission_file = transmission_file or V["Powertrain"].get("Transmission Input File")
@@ -2285,7 +2280,6 @@ def attach_meshes(doc, data, V, stations, shift, rep, mesh_dir, asset_name):
         return m
 
     meshes, mesh_ix, nodes = [], {}, []
-    names = {}
 
     def mesh_of(rel):
         m = load(rel)

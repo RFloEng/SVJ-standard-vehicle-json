@@ -150,7 +150,6 @@ def test_common_shift_is_one_message(tmp_path):
 
 
 def test_one_misplaced_part_is_named(tmp_path):
-    parts = dict(PARTS)
     g = make_gltf()
     g["accessors"][3]["min"] = [-2.6 - 0.3 + 3, -0.92, -0.6]            # wheel_rl moved 3 m forward
     g["accessors"][3]["max"] = [-2.6 + 0.3 + 3, -0.68, 0.0]

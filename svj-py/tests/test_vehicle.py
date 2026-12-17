@@ -922,7 +922,7 @@ class TestLatchCouplingDrive:
         assert validate(d, schema_path=SCHEMA)
 
     def test_truck_physics_sanity(self):
-        from svj.constraints import check, element_lengths, pose_cg
+        from svj.constraints import element_lengths, pose_cg
         d = _doc(TRUCK)
         ref, full = pose_cg(d), pose_cg(d, "tip_full")
         assert full["cg"][0] < ref["cg"][0] and full["cg"][2] > ref["cg"][2]        # CG moves back and up when tipping
@@ -1030,7 +1030,7 @@ class TestSuspensionView:
 
     def test_quaternion_rotates_z_onto_axis(self):
         import math
-        from svj.constraints import apply, quat_to_mat
+        from svj.constraints import quat_to_mat
         from svj.suspension_view import quat_z_to
         for axis in ([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1], [1, 2, 3], [-0.3, 0.2, -0.9]):
             n = math.sqrt(sum(c * c for c in axis))
@@ -1517,7 +1517,6 @@ class TestLoopSolver:
         assert r1["converged"] and abs(r1["toe_deg"] - r0["toe_deg"]) > 1.0
 
     def test_kingpin_axis_from_the_steering_motion(self):
-        import math
         v = Vehicle(json.loads(TEMPLATE.read_text(encoding="utf-8")))
         from svj.loopsolver import steering_axis
         ax = steering_axis(v.data, "FL")

@@ -1,6 +1,5 @@
 """svj.load(): UTF-8, errors apart from warnings, the schema shipped with the package."""
 import json
-import shutil
 from pathlib import Path
 
 import pytest

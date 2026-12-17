@@ -102,7 +102,7 @@ def _cmd_info(args: argparse.Namespace) -> None:
         kg = lambda n: f"{n / 9.80665:.0f} kg" if isinstance(n, (int, float)) else "?"
         print(f"  group {g.get('id')}: {g.get('axle_refs')}  design {kg(g.get('max_load_design'))}  legal {kg(g.get('max_load_legal'))}  kerb {kg(g.get('kerb_load'))}")
     if vehicle.suspension_couplings:
-        print(f"Couplings:")
+        print("Couplings:")
         for c in vehicle.suspension_couplings:
             refs = c.get("axle_refs") or c.get("members") or [x.get("corner_ref") for x in c.get("connections", [])]
             print(f"  {c.get('id')}: {c.get('type')} {refs}")
@@ -113,7 +113,7 @@ def _cmd_info(args: argparse.Namespace) -> None:
 
     topos = vehicle.topologies()
     if topos:
-        print(f"Suspension:")
+        print("Suspension:")
         for c, t in topos.items():
             print(f"  {c}: {t}")
 

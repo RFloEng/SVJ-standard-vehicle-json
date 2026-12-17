@@ -25,7 +25,6 @@ Usage:
 
 import base64
 import json
-import math
 import os
 import re
 import shutil

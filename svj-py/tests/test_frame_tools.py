@@ -9,8 +9,8 @@ import pytest
 REPO_ROOT = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
-from svj.frame import ISO, SAE, convert, flip_vector   # noqa: E402
-from svj.loopsolver import alignment, check_alignment, roll_center, solve, steering_axis, sweep   # noqa: E402
+from svj.frame import SAE, convert, flip_vector   # noqa: E402
+from svj.loopsolver import check_alignment, roll_center, steering_axis, sweep   # noqa: E402
 
 NAMES = ["alfa_romeo_75_de_dion", "bmw_e30_325i_semi_trailing", "corvette_c3_chapman_strut",
          "skeleton_ff_macpherson_torsion", "citroen_2cv_trailing_arm"]

@@ -1,6 +1,5 @@
 """tools/usd2gltf.py: OpenUSD -> GLB preview copy (spec §22.10, §22.2 `preview`). Needs the optional usd-core library."""
 
-import json
 import math
 import sys
 from pathlib import Path

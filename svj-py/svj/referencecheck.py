@@ -321,10 +321,6 @@ def _aero(doc, warnings):
 
 
 # ── driver aids (v0.118, spec 12.4.1 / 16.4.1) ────────────────────────────────
-def _num(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool)
-
-
 def _window(w):
     return isinstance(w, list) and len(w) == 2 and all(_num(x) for x in w)
 

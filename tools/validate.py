@@ -41,7 +41,6 @@ import setup_check as _setup  # noqa: E402
 import variant_check as _variant  # noqa: E402
 
 try:
-    import jsonschema
     from jsonschema import Draft7Validator
 except ImportError:
     print("Error: jsonschema is not installed.  Run:  pip install jsonschema")

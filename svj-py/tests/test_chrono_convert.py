@@ -6,7 +6,6 @@ solver against hand geometry, static equilibrium and the tyre sign oracle agains
 pure-lateral Pac02 formulas (ChPac02Tire.cpp).
 """
 
-import copy
 import json
 import math
 import subprocess
