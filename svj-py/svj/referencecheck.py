@@ -14,7 +14,9 @@ A simulator built on SVJ needs these to agree before it can start without guessi
   * brakes (12.6): the hydraulic chain decides the front share; `bias` is informative and is compared (0.02);
   * bushings (24.4): a rate so low that the static corner load would move the joint by centimetres is flagged;
     the wheel hinge's +Z axis must point left so that a positive coordinate rolls the wheel forward;
-  * aero (13.3): `Cpm` against the `Cl_front`/`Cl_rear` split when both are given.
+  * aero (13.3): `Cpm` against the `Cl_front`/`Cl_rear` split when both are given;
+  * driver aids (12.4.1, 16.4.1): `active_level` is an index into `levels`, windows run min to max, and the aid's own
+    `slip_target` / `slip_threshold` agree with the active level.
 
 Usage:  python tools/reference_check.py file.svj.json
 Library: check(doc) -> (errors, warnings)
@@ -318,6 +320,58 @@ def _aero(doc, warnings):
                         "wheelbase midpoint; give one of them (Cl_front and Cl_rear win, spec 13.3)")
 
 
+# ── driver aids (v0.118, spec 12.4.1 / 16.4.1) ────────────────────────────────
+def _num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _window(w):
+    return isinstance(w, list) and len(w) == 2 and all(_num(x) for x in w)
+
+
+def _aid(where, aid, tc, errors, warnings):
+    levels = aid.get("levels")
+    if isinstance(aid.get("cut_range"), list):
+        cr = aid["cut_range"]
+        if _window(cr) and cr[0] > cr[1]:
+            errors.append(f"{where}.cut_range: min {cr[0]} is above max {cr[1]}")
+    if levels is None:
+        if "active_level" in aid:
+            errors.append(f"{where}.active_level is given but there is no levels[]")
+        return
+    if not isinstance(levels, list):
+        return
+    for i, lv in enumerate(levels):
+        w = lv.get("slip_target") if isinstance(lv, dict) else None
+        if _window(w) and w[0] > w[1]:
+            errors.append(f"{where}.levels[{i}].slip_target: min {w[0]} is above max {w[1]}")
+    al = aid.get("active_level")
+    if al is None:
+        if len(levels) > 1:
+            warnings.append(f"{where}: {len(levels)} levels and no active_level; a reader takes the first")
+        al = 0
+    if not isinstance(al, int) or isinstance(al, bool) or not 0 <= al < len(levels):
+        errors.append(f"{where}.active_level {al!r} is not an index into its {len(levels)} levels")
+        return
+    lv = levels[al] if isinstance(levels[al], dict) else {}
+    win = lv.get("slip_target")
+    if not tc and _window(win) and _window(aid.get("slip_target")) and \
+            any(abs(a - b) > 1e-9 for a, b in zip(aid["slip_target"], win)):
+        warnings.append(f"{where}: slip_target {aid['slip_target']} differs from that of the active level {al}, {win}")
+    thr = aid.get("slip_threshold")
+    if tc and _window(win) and _num(thr) and not win[0] - 1e-9 <= thr <= win[1] + 1e-9:
+        warnings.append(f"{where}: slip_threshold {thr} lies outside the slip_target {win} of the active level {al}")
+
+
+def _aids(doc, errors, warnings):
+    abs_ = (doc.get("brakes") or {}).get("abs") if isinstance(doc.get("brakes"), dict) else None
+    tc = (doc.get("driver_controls") or {}).get("traction_control") if isinstance(doc.get("driver_controls"), dict) else None
+    if isinstance(abs_, dict):
+        _aid("brakes.abs", abs_, False, errors, warnings)
+    if isinstance(tc, dict):
+        _aid("driver_controls.traction_control", tc, True, errors, warnings)
+
+
 def check(doc):
     errors, warnings = [], []
     if not isinstance(doc, dict):
@@ -327,6 +381,10 @@ def check(doc):
             fn(doc, errors, warnings) if fn in (_springs, _mass) else fn(doc, warnings)
         except Exception as e:                    # a malformed file is the schema's finding, not a crash here
             warnings.append(f"reference_check: {fn.__name__[1:]} could not be evaluated ({type(e).__name__}: {e})")
+    try:
+        _aids(doc, errors, warnings)
+    except Exception as e:
+        warnings.append(f"reference_check: aids could not be evaluated ({type(e).__name__}: {e})")
     try:
         _balance(doc, warnings)
     except Exception:

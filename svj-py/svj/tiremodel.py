@@ -57,6 +57,8 @@ class Params:
         self.lam = {k: 1.0 for k in SCALING_KEYS}
         self.lam.update({k: float(v) for k, v in (scaling or {}).items() if k in SCALING_KEYS and isinstance(v, (int, float))})
         self.Fz0, self.p0, self.R0, self.V0 = Fz0, p0, R0, V0
+        if self.lam["LFZO"] <= 0:
+            raise ValueError("scaling.LFZO must be positive (it scales the reference load)")
 
     def has_combined(self):
         return any(isinstance(self.comb.get(k), (int, float)) and self.comb[k] != 0 for k in ("rCx1", "rCy1"))
@@ -187,6 +189,8 @@ def forces(p, Fz, kappa=0.0, alpha=0.0, gamma=0.0, pressure=None, Vx=None, combi
     g = lambda d, k: d.get(k, 0.0)
     Fz0p = L["LFZO"] * p.Fz0
     dfz = (Fz - Fz0p) / Fz0p
+    if pressure is not None and pressure <= 0:
+        raise ValueError("inflation pressure must be positive (absolute Pa)")
     pi = pressure if pressure is not None else p.p0
     dpi = (pi - p.p0) / p.p0 if (p.p0 and pi is not None) else 0.0
     R0 = p.R0 or 0.0

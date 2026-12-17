@@ -110,3 +110,17 @@ def test_axis_system_is_validated():
     s["pacejka"]["axis_system"] = "NED"
     with pytest.raises(ValueError):
         params(s)
+
+
+def test_guards_on_degenerate_inputs():
+    """LFZO = 0 would divide by zero in the load ratio; a non-positive pressure has no physical meaning."""
+    ts = tyre_set("mx5_template")
+    ts = json.loads(json.dumps(ts))
+    ts["pacejka"]["scaling"] = {"LFZO": 0}
+    with pytest.raises(ValueError, match="LFZO"):
+        params(ts)
+    p = params(tyre_set("mx5_template"))
+    for bad in (0.0, -1.0e5):
+        with pytest.raises(ValueError, match="pressure"):
+            forces(p, FZ, 0.0, 0.05, 0.0, bad)
+    assert forces(p, FZ, 0.0, 0.05, 0.0, None)["Fy"] != 0.0

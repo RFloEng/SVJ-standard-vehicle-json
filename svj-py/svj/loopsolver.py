@@ -24,6 +24,7 @@ Usage:
     python tools/loop_solver.py file.svj.json --station FL --range 0.08 --steps 9
     python tools/loop_solver.py file.svj.json --station FL --steer 0.02     # rack at +20 mm
     python tools/loop_solver.py file.svj.json --check-alignment             # declared alignment vs geometry
+    python tools/loop_solver.py file.svj.json --check-motion-ratio          # declared spring/damper motion ratios vs geometry
 
 Approximations: bushing compliance is not applied (joints are rigid), except that a bushing direction with a rate below
     SOFT_RATE is left free (a twist beam's torsion); wheel spin is not
@@ -566,6 +567,49 @@ def check_alignment(doc, tol_angle_deg=0.5, tol_length=0.01):
 
 
 # ── command line ──────────────────────────────────────────────────────────────
+def motion_ratios(doc, delta=0.005):
+    """Solved motion ratio of every spring and damper: {element id: (station, MR)}, MR = |element length change| per unit of
+    wheel travel (central difference around the reference pose). An element belongs to the station whose travel moves it;
+    elements that no station moves (anti-roll links, chassis-to-chassis) and stations that do not close are left out."""
+    out = {}
+    for st in doc.get("wheel_stations") or []:
+        sid = st.get("id") if isinstance(st, dict) else None
+        if not sid:
+            continue
+        try:
+            lo, hi = sweep(doc, sid, [-delta, delta])
+        except SolveError:
+            continue
+        if not (lo["converged"] and hi["converged"]):
+            continue
+        for eid, l_hi in hi["element_lengths"].items():
+            mr = abs(l_hi - lo["element_lengths"].get(eid, l_hi)) / (2 * delta)
+            if mr > 1e-3 and eid not in out:
+                out[eid] = (sid, mr)
+    return out
+
+
+def check_motion_ratios(doc, tol=0.05):
+    """Warnings where a spring or damper declares a motion ratio (`x_converted_from_wheel_rate.motion_ratio`, spec 9.3)
+    that differs by more than `tol` (relative, 5 % by default) from the one the solved geometry gives."""
+    declared = {}
+    for c in doc.get("constraints") or []:
+        if not isinstance(c, dict) or c.get("type") not in ("spring", "damper") or c.get("reference") == "wheel":
+            continue
+        mr = (c.get("x_converted_from_wheel_rate") or {}).get("motion_ratio")
+        if isinstance(mr, (int, float)) and mr > 0 and c.get("id"):
+            declared[c["id"]] = float(mr)
+    if not declared:
+        return []
+    solved = motion_ratios(doc)
+    warnings = []
+    for eid, mr in sorted(declared.items()):
+        got = solved.get(eid)
+        if got and abs(got[1] - mr) / mr > tol:
+            warnings.append(f"motion ratio {eid}: declared {mr:.3f}, the geometry of station {got[0]} gives {got[1]:.3f}")
+    return warnings
+
+
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser(description="SVJ loop-closure solver: wheel travel sweeps")
@@ -575,6 +619,7 @@ def main(argv):
     ap.add_argument("--steps", type=int, default=5)
     ap.add_argument("--steer", type=float, help="steering joint coordinate to hold during the sweep")
     ap.add_argument("--check-alignment", action="store_true", help="compare the declared alignment with the geometry")
+    ap.add_argument("--check-motion-ratio", action="store_true", help="compare declared spring/damper motion ratios with the geometry")
     a = ap.parse_args(argv)
     with open(a.file, encoding="utf-8") as f:
         doc = json.load(f)
@@ -583,6 +628,12 @@ def main(argv):
         for w in ws:
             print("  WARN ", w)
         print("alignment matches the geometry" if not ws else f"{len(ws)} alignment difference(s)")
+        return 0
+    if a.check_motion_ratio:
+        ws = check_motion_ratios(doc)
+        for w in ws:
+            print("  WARN ", w)
+        print("motion ratios match the geometry" if not ws else f"{len(ws)} motion ratio difference(s)")
         return 0
     stations = [a.station] if a.station else [s.get("id") for s in doc.get("wheel_stations") or []]
     n = max(2, a.steps)

@@ -50,9 +50,9 @@ Everything is optional. A file with just metadata and suspension is valid — us
 
 ---
 
-## v0.103 – v0.117 — see the CHANGELOG
+## v0.103 – v0.118 — see the CHANGELOG
 
-Everything after v0.102 is in [`CHANGELOG.md`](CHANGELOG.md) and the spec; headlines: adjustments and setups (v0.103), tyre evaluation (v0.104), OpenUSD assets (v0.105–0.106), engine declaration for sound (v0.107), part-load torque, shift points and torque converter (v0.108), **ISO 8855 axes** (v0.109), steering wheel and steering boxes (v0.110), **physical consistency of the reference pose, springs, mass, brakes and aero** (v0.111), variants (v0.112), tyre class and fitting surface (v0.113), speed-sensitive differential lock (v0.114), hand brake (v0.115), charger boost response (v0.116), camera positions (v0.117). The current schema version is **0.117**; `tools/upgrade.py` brings an older file up to date.
+Everything after v0.102 is in [`CHANGELOG.md`](CHANGELOG.md) and the spec; headlines: adjustments and setups (v0.103), tyre evaluation (v0.104), OpenUSD assets (v0.105–0.106), engine declaration for sound (v0.107), part-load torque, shift points and torque converter (v0.108), **ISO 8855 axes** (v0.109), steering wheel and steering boxes (v0.110), **physical consistency of the reference pose, springs, mass, brakes and aero** (v0.111), variants (v0.112), tyre class and fitting surface (v0.113), speed-sensitive differential lock (v0.114), hand brake (v0.115), charger boost response (v0.116), camera positions (v0.117), selectable levels for ABS and traction control (v0.118). The current schema version is **0.118**; `tools/upgrade.py` brings an older file up to date.
 
 ---
 
@@ -436,7 +436,7 @@ All example files validate against the current schema (`tools/validate.py`). The
 
 ```
 schema/
-  ├── svj.schema.json             JSON Schema Draft-07 (v0.117)
+  ├── svj.schema.json             JSON Schema Draft-07 (v0.118)
   └── svj-override.schema.json    Override file structure (v0.98)
 spec/
   └── SVJ_Spec.md                 Human-readable specification (§1–§30)

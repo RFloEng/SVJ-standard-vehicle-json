@@ -341,7 +341,7 @@
           0.255
         ],
         "parent": "chassis",
-        "_note": "Watts linkage: two lateral links + central pivot. Simplified here as one link per side.",
+        "_note": "Watts linkage: two lateral links on a central bellcrank (watts_bellcrank), one link per side.",
         "x_legacy_link": {
           "type": "rod",
           "outboard_ref": "hardpoints.watts_axle_end"
@@ -413,7 +413,7 @@
           0.255
         ],
         "parent": "chassis",
-        "_note": "Watts linkage: two lateral links + central pivot. Simplified here as one link per side.",
+        "_note": "Watts linkage: two lateral links on a central bellcrank (watts_bellcrank), one link per side.",
         "x_legacy_link": {
           "type": "rod",
           "outboard_ref": "hardpoints.watts_axle_end"
@@ -422,6 +422,27 @@
           "Ixx": 0.025,
           "Iyy": 0.025,
           "Izz": 0.025,
+          "Ixy": 0.0,
+          "Ixz": 0.0,
+          "Iyz": 0.0
+        },
+        "x_inertia_estimated": true
+      },
+      {
+        "id": "watts_bellcrank",
+        "description": "Rear Watts linkage central pivot",
+        "category": "structural",
+        "mass": 2.0,
+        "position": [
+          -2.51,
+          0.0,
+          0.255
+        ],
+        "parent": "chassis",
+        "inertia": {
+          "Ixx": 0.01,
+          "Iyy": 0.01,
+          "Izz": 0.01,
           "Ixy": 0.0,
           "Ixz": 0.0,
           "Iyz": 0.0
@@ -1634,15 +1655,49 @@
       "x_derived": true
     },
     {
-      "id": "ball_watts_link_rl_inboard",
+      "id": "hinge_watts_bellcrank",
       "type": "joint",
-      "joint_type": "spherical",
+      "joint_type": "revolute",
       "body_a": "chassis",
       "frame_a": {
         "position": [
           -2.51,
-          0.05,
-          0.26
+          0.0,
+          0.255
+        ],
+        "orientation": [
+          0.0,
+          0.7071068,
+          0.0,
+          0.7071068
+        ]
+      },
+      "body_b": "watts_bellcrank",
+      "frame_b": {
+        "position": [
+          -2.51,
+          0.0,
+          0.255
+        ],
+        "orientation": [
+          0.0,
+          0.7071068,
+          0.0,
+          0.7071068
+        ]
+      },
+      "x_derived": true
+    },
+    {
+      "id": "ball_watts_link_rl_inboard",
+      "type": "joint",
+      "joint_type": "spherical",
+      "body_a": "watts_bellcrank",
+      "frame_a": {
+        "position": [
+          -2.51,
+          0.0,
+          0.335
         ],
         "orientation": [
           1.0,
@@ -1655,8 +1710,8 @@
       "frame_b": {
         "position": [
           -2.51,
-          0.05,
-          0.26
+          0.0,
+          0.335
         ],
         "orientation": [
           1.0,
@@ -1906,12 +1961,12 @@
       "id": "ball_watts_link_rr_inboard",
       "type": "joint",
       "joint_type": "spherical",
-      "body_a": "chassis",
+      "body_a": "watts_bellcrank",
       "frame_a": {
         "position": [
           -2.51,
-          -0.05,
-          0.26
+          0.0,
+          0.175
         ],
         "orientation": [
           1.0,
@@ -1924,8 +1979,8 @@
       "frame_b": {
         "position": [
           -2.51,
-          -0.05,
-          0.26
+          0.0,
+          0.175
         ],
         "orientation": [
           1.0,
