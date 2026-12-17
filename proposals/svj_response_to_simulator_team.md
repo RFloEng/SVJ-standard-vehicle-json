@@ -8,7 +8,7 @@ Reply to `proposals_svj.md`. Everything below is in spec and schema **v0.111** a
 | S2 | Reference pose | resolved |
 | S3 | Consistent mass properties | resolved |
 | S4 | Engine braking | resolved (data estimated) |
-| S5 | Clutch, driveline inertias, driver limits | open |
+| S5 | Clutch, driveline inertias, driver limits | resolved (v0.120) |
 | S6 | Brake bias | resolved (hardware figures not verified) |
 | S7 | Tyre class and reference surface | open (needs STJ) |
 | S8 | Bushing data | resolved |
@@ -40,8 +40,11 @@ Reply to `proposals_svj.md`. Everything below is in spec and schema **v0.111** a
 - The MX-5 has `torque_curve_closed` from your law: FMEP = 0.8 bar + 0.35 bar per 1000 rpm, `T = -Vd * FMEP / (4 pi)`. This is your default, not measured data, and is marked as such.
 - Not done: `engine.inertia_block` (it belongs with S5).
 
-## S5 clutch and driveline: open
-- Needs new spec fields (`torque_capacity`, `engagement_point_basis`, driveline inertias, shift time, pedal force limit). Not started. The values in your proposal are the starting set; tell us if any should change before the fields are written.
+## S5 clutch and driveline: resolved
+- Spec 10.4.2 (v0.120): `clutch.torque_capacity` (transmittable torque against pedal travel, 0 pedal released to 1 fully pressed) and `clutch.engagement_point_basis` (`first_torque` or `half_capacity`). The checker warns when the curve disagrees with `max_torque` or lies below the engine's peak torque.
+- Driveline inertias and shift time already existed (`engine.inertia`, `engine.inertia_block`, `clutch.inertia_driven`, `gearbox.inertia_input` / `inertia_output`, `shift_time`, `shift_latency`, and `inertia` on transfer case, propshaft, differential and half-shaft); 10.4.2 lists them.
+- Spec 16.6: `driver_controls.driver_limits` (`brake_pedal_force`, `clutch_pedal_force`, `steering_wheel_torque`, `steering_wheel_rate`, `pedal_rate`).
+- The names and the meaning of the two clutch fields were written by us from the short description above, without your original values. Tell us if `engagement_point_basis` should mean something else.
 
 ## S6 brake bias: resolved, hardware not verified
 - Spec 12.6: the hydraulic chain decides the front share. Optional `brakes.proportioning` (`none | fixed_ratio | knee`). `bias` is informative; a difference above 0.02 gives a warning.

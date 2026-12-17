@@ -62,9 +62,10 @@
             "0.116",
             "0.117",
             "0.118",
-            "0.119"
+            "0.119",
+            "0.120"
           ],
-          "description": "SVJ specification version. '0.97' adds glTF visual binding, '0.98' validation/benchmarks, '0.99' multi-axle vehicles (A{n}{L|R|C} corners, axles, suspension_couplings, multi-wheel stations). '0.99.1' adds axle_groups, plated masses and explicit wheelbase definitions. '0.99.2' extends the glTF visual binding layer: full category set, visual on links/steering/wheels/brakes/springs/dampers/aero, and the 'placement' field for parts defined by hardpoints. '0.99.3' adds differential control: lock_control (dynamic differential lock) and transfer_case.coupling (torque-limited centre coupling). '0.99.4' adds the strut_lower hardpoint convention for MacPherson/Chapman struts and damper.reference ('damper' or 'wheel'). '0.99.5' adds movable parts: constraints[] (joint, spring, actuator between mass bodies), poses[] and chassis.markers. '0.99.6' completes the constraint set: latch, coupling and joint.drive. '0.99.7' adds the optional display name on bodies, constraints and poses, and the naming vocabulary for movable parts. '0.99.8' adds the contact constraint (primitives at markers with a penalty law). '0.100' unifies the suspension: wheel stations are bodies, joints and elements (spring, damper; linear or torsional) with a thin wheel_stations[] list and anti_roll_bars[]; the corner-based suspension section is deprecated. '0.101' adds attachments: interfaces[] (named frames with a role and size), attachments[] (units fitted to this vehicle) and the svj-combination file. '0.102' adds collision proxies: collision[] on the chassis and on mass bodies, and collision_ignore. '0.103'-'0.106' add adjustments/setups, the tyre evaluator formulas and OpenUSD assets. '0.107' adds the engine declaration for sound simulation: kind, cycle, layout/firing angles, aspiration, exhaust, intake, limiter and motor pole pairs. '0.108' adds part-load engine torque and engine braking (torque_curve_closed, part_throttle[]), gearbox shift points and latency, and the torque converter data. '0.109' moves the vehicle frame from SAE J670 to ISO 8855 (X forward, Y left, Z up); see spec 2.1. '0.110' adds the steering wheel placement (position, column_axis, column_rake) and the steering consistency checks (spec 8.7), and the steering box linkage of the multibody model (spec 25.4). '0.111' adds reference_pose, the spring force law (preload at the reference pose), the chassis remainder and inertia rule, brakes.proportioning, aerodynamics.coefficients.cpm_reference and the bushing, wheel spin, damper and LSD conventions (spec 7.2.3, 7.4, 12.6, 13.3, 24.4, 24.5). '0.113' adds the tyre class and the surface a tyre was fitted on (spec 11.5). '0.114' adds the optional speed_curve of a differential, the locking torque from the speed difference of its outputs, for viscous couplings (spec 10.8). '0.115' adds the hand brake (brakes.handbrake, the lock_control input 'handbrake') and transfer_case.coupling.close_time (spec 12.7, 10.8.1, 10.6.1). '0.116' adds the charger boost response (engine.aspiration.chargers[].boost and .intercooler, spec 10.3.2). '0.117' adds cameras[] (spec 31). '0.118' adds selectable levels and more parameters to the ABS and the traction control (spec 12.4.1, 16.4.1). '0.119' adds controllers[], Lua scripts for driver aids and other behaviour (spec 32)."
+          "description": "SVJ specification version. '0.97' adds glTF visual binding, '0.98' validation/benchmarks, '0.99' multi-axle vehicles (A{n}{L|R|C} corners, axles, suspension_couplings, multi-wheel stations). '0.99.1' adds axle_groups, plated masses and explicit wheelbase definitions. '0.99.2' extends the glTF visual binding layer: full category set, visual on links/steering/wheels/brakes/springs/dampers/aero, and the 'placement' field for parts defined by hardpoints. '0.99.3' adds differential control: lock_control (dynamic differential lock) and transfer_case.coupling (torque-limited centre coupling). '0.99.4' adds the strut_lower hardpoint convention for MacPherson/Chapman struts and damper.reference ('damper' or 'wheel'). '0.99.5' adds movable parts: constraints[] (joint, spring, actuator between mass bodies), poses[] and chassis.markers. '0.99.6' completes the constraint set: latch, coupling and joint.drive. '0.99.7' adds the optional display name on bodies, constraints and poses, and the naming vocabulary for movable parts. '0.99.8' adds the contact constraint (primitives at markers with a penalty law). '0.100' unifies the suspension: wheel stations are bodies, joints and elements (spring, damper; linear or torsional) with a thin wheel_stations[] list and anti_roll_bars[]; the corner-based suspension section is deprecated. '0.101' adds attachments: interfaces[] (named frames with a role and size), attachments[] (units fitted to this vehicle) and the svj-combination file. '0.102' adds collision proxies: collision[] on the chassis and on mass bodies, and collision_ignore. '0.103'-'0.106' add adjustments/setups, the tyre evaluator formulas and OpenUSD assets. '0.107' adds the engine declaration for sound simulation: kind, cycle, layout/firing angles, aspiration, exhaust, intake, limiter and motor pole pairs. '0.108' adds part-load engine torque and engine braking (torque_curve_closed, part_throttle[]), gearbox shift points and latency, and the torque converter data. '0.109' moves the vehicle frame from SAE J670 to ISO 8855 (X forward, Y left, Z up); see spec 2.1. '0.110' adds the steering wheel placement (position, column_axis, column_rake) and the steering consistency checks (spec 8.7), and the steering box linkage of the multibody model (spec 25.4). '0.111' adds reference_pose, the spring force law (preload at the reference pose), the chassis remainder and inertia rule, brakes.proportioning, aerodynamics.coefficients.cpm_reference and the bushing, wheel spin, damper and LSD conventions (spec 7.2.3, 7.4, 12.6, 13.3, 24.4, 24.5). '0.113' adds the tyre class and the surface a tyre was fitted on (spec 11.5). '0.114' adds the optional speed_curve of a differential, the locking torque from the speed difference of its outputs, for viscous couplings (spec 10.8). '0.115' adds the hand brake (brakes.handbrake, the lock_control input 'handbrake') and transfer_case.coupling.close_time (spec 12.7, 10.8.1, 10.6.1). '0.116' adds the charger boost response (engine.aspiration.chargers[].boost and .intercooler, spec 10.3.2). '0.117' adds cameras[] (spec 31). '0.118' adds selectable levels and more parameters to the ABS and the traction control (spec 12.4.1, 16.4.1). '0.119' adds controllers[], Lua scripts for driver aids and other behaviour (spec 32). '0.120' adds clutch.torque_capacity and engagement_point_basis and driver_controls.driver_limits (spec 10.4.2, 16.6)."
         },
         "description": {
           "type": "string"
@@ -1459,6 +1460,21 @@
             "inertia_driven": {
               "type": "number",
               "minimum": 0
+            },
+            "torque_capacity": {
+              "type": "array",
+              "minItems": 2,
+              "description": "Torque the clutch can transmit against the pedal travel, [[travel 0..1, torque Nm], ...]: 0 pedal released, 1 pedal fully pressed (v0.120, spec 10.4.2).",
+              "items": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "engagement_point_basis": {
+              "enum": ["first_torque", "half_capacity"],
+              "description": "What engagement_point marks: where the capacity falls to zero as the pedal is pressed, or where it is half of max_torque (v0.120, spec 10.4.2)."
             },
             "torque_converter": {
               "type": "object",
@@ -3143,6 +3159,18 @@
             "activation_slip_angle": { "type": "number", "minimum": 0, "description": "Slip angle above which the aid acts (rad)." },
             "cut_range": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2, "description": "[min, max] fraction of engine torque the aid may remove." },
             "shift_hold_time": { "type": "number", "minimum": 0, "description": "Time the aid holds its state across a gear change (s)." }
+          }
+        },
+        "driver_limits": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "What the driver can physically do (v0.120, spec 16.6).",
+          "properties": {
+            "brake_pedal_force": { "type": "number", "exclusiveMinimum": 0, "description": "Largest brake pedal force (N)." },
+            "clutch_pedal_force": { "type": "number", "exclusiveMinimum": 0, "description": "Largest clutch pedal force (N)." },
+            "steering_wheel_torque": { "type": "number", "exclusiveMinimum": 0, "description": "Largest torque at the steering wheel (N m)." },
+            "steering_wheel_rate": { "type": "number", "exclusiveMinimum": 0, "description": "Largest steering wheel rate (rad/s)." },
+            "pedal_rate": { "type": "number", "exclusiveMinimum": 0, "description": "Largest rate of a pedal travel fraction (1/s)." }
           }
         },
         "launch_control": {

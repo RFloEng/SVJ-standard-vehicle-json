@@ -186,6 +186,31 @@ def _check_converter(cl, warnings):
             warnings.append("powertrain.clutch.torque_converter.torque_ratio is below 1 at stall: a converter multiplies torque there")
 
 
+def _check_clutch(cl, pt, warnings):
+    cap = cl.get("torque_capacity")
+    if cap is not None:
+        ok = isinstance(cap, list) and all(isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) for v in p) for p in cap)
+        if not ok or len(cap) < 2:
+            warnings.append("powertrain.clutch.torque_capacity must be a list of [engagement, torque] pairs")
+            return
+        xs, ys = [p[0] for p in cap], [p[1] for p in cap]
+        if any(b <= a for a, b in zip(xs, xs[1:])) or xs[0] < 0 or xs[-1] > 1:
+            warnings.append("powertrain.clutch.torque_capacity: pedal travel must be strictly ascending inside 0 to 1")
+        if any(b > a for a, b in zip(ys, ys[1:])):
+            warnings.append("powertrain.clutch.torque_capacity: torque must not increase as the pedal is pressed")
+        top = max(ys)
+        mt = cl.get("max_torque")
+        if isinstance(mt, (int, float)) and mt > 0 and abs(top - mt) > 0.02 * mt:
+            warnings.append(f"powertrain.clutch.torque_capacity peaks at {top:g} Nm but max_torque is {mt:g} Nm")
+        eng = (pt.get("engine") or {}).get("torque_curve")
+        peak = max((p[1] for p in eng if isinstance(p, list) and len(p) == 2 and isinstance(p[1], (int, float))), default=None) \
+            if isinstance(eng, list) else None
+        if peak and top < peak and cl.get("type") != "torque_converter":
+            warnings.append(f"powertrain.clutch: capacity {top:g} Nm is below the engine's peak torque {peak:g} Nm; the clutch slips at full load")
+    if "engagement_point_basis" in cl and "engagement_point" not in cl:
+        warnings.append("powertrain.clutch.engagement_point_basis is given but there is no engagement_point")
+
+
 def check(doc):
     """(errors, warnings) of the part-load engine data, shift points and torque converter. Everything is advisory (warnings)."""
     warnings = []
@@ -198,6 +223,7 @@ def check(doc):
         _check_gearbox(pt["gearbox"], warnings)
     if isinstance(pt.get("clutch"), dict):
         _check_converter(pt["clutch"], warnings)
+        _check_clutch(pt["clutch"], pt, warnings)
     return [], warnings
 
 
