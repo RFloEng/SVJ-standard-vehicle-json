@@ -169,6 +169,37 @@ def _check_layout(eng, warnings):
             warnings.append(f"powertrain.engine.configuration '{cfg}' names {m.group(1)} cylinders but layout.cylinders is {n}")
 
 
+def _check_boost(eng, chargers, aspiration_type, warnings):
+    """The charger boost response (v0.116): consistency of pressures, rpm ranges and the handover between chargers."""
+    mx = eng.get("max_rpm")
+    ranges = []
+    for c in chargers:
+        b = c.get("boost")
+        if not isinstance(b, dict):
+            continue
+        name = f"powertrain.engine.aspiration charger '{c.get('id', '?')}'"
+        mp, wg = b.get("max_pressure"), b.get("wastegate_pressure")
+        if isinstance(mp, (int, float)) and isinstance(wg, (int, float)) and wg > mp:
+            warnings.append(f"{name}: boost.wastegate_pressure ({wg:g} Pa) is above max_pressure ({mp:g} Pa), so the wastegate never opens")
+        if wg is not None and c.get("kind") != "turbo":
+            warnings.append(f"{name}: boost.wastegate_pressure on a charger that is not a turbo")
+        if wg is not None and c.get("wastegate") == "none":
+            warnings.append(f"{name}: boost.wastegate_pressure given but wastegate is 'none'")
+        r = b.get("active_rpm")
+        if isinstance(r, list) and len(r) == 2 and all(isinstance(x, (int, float)) for x in r):
+            if r[0] >= r[1]:
+                warnings.append(f"{name}: boost.active_rpm {r} is not ascending")
+                continue
+            if isinstance(mx, (int, float)) and r[0] > mx:
+                warnings.append(f"{name}: boost.active_rpm starts at {r[0]:g} rpm, above max_rpm ({mx:g})")
+            ranges.append((name, r))
+    if aspiration_type == "twin_charged" and len(ranges) >= 2:
+        ordered = sorted(ranges, key=lambda x: x[1][0])
+        for (_, a), (nb, b) in zip(ordered, ordered[1:]):
+            if b[0] > a[1]:
+                warnings.append(f"powertrain.engine.aspiration: no charger acts between {a[1]:g} and {b[0]:g} rpm (the active_rpm ranges leave a gap; the handover is an overlap)")
+
+
 def _check_aspiration(eng, warnings):
     asp = eng.get("aspiration")
     if not isinstance(asp, dict):
@@ -188,6 +219,7 @@ def _check_aspiration(eng, warnings):
         warnings.append("powertrain.engine.aspiration: type 'electric_compressor' has a charger that is not electric")
     elif t == "twin_charged" and not ("turbo" in kinds and any(k in SUPERCHARGER_KINDS for k in kinds)):
         warnings.append("powertrain.engine.aspiration: type 'twin_charged' needs a turbo and a supercharger")
+    _check_boost(eng, chargers, t, warnings)
     for c in chargers:
         if c.get("kind") == "turbo" and "pulley_ratio" in c:
             warnings.append(f"powertrain.engine.aspiration charger '{c.get('id', '?')}': a turbo has no pulley_ratio (it is not driven by the crankshaft)")

@@ -8,7 +8,7 @@ SVJ (Standard Vehicle JSON) is a universal exchange format for vehicle dynamics 
 
 ```
 spec/SVJ_Spec.md                        THE specification (§1–§30)
-schema/svj.schema.json                  JSON Schema Draft-07 (v0.115)
+schema/svj.schema.json                  JSON Schema Draft-07 (v0.116)
 schema/svj-override.schema.json         Override file structure (v0.98)
 schema/svj-combination.schema.json     Combination file structure (v0.101)
 examples/                               ~30 examples (real cars, 2-axle skeletons, multi-axle skeletons, real multi-axle trucks, visual-binding, articulated-parts, tire file)
@@ -116,7 +116,7 @@ Spec §23, all optional and backward-compatible:
 - `gearbox.type: "amt"`; checker validates groups, kerb-load sum and the declared wheelbase; svj-py `axle_groups`, `plated_masses`, weight share from group loads or front/rear group centres; viewer axle-groups panel and correct F/R bias on multi-axle vehicles
 - **`examples/man_tgs_32_430_8x4_twin_steer_tipper.svj.json`** — first real multi-axle vehicle (MAN UK body-builder sheet, May 2022)
 
-## v0.99.3 → v0.115 — Summary (details in CHANGELOG.md)
+## v0.99.3 → v0.116 — Summary (details in CHANGELOG.md)
 
 - **v0.99.3** Differential control: `lock_control` stage chains, `transfer_case.coupling` (§10.6.1)
 - **v0.99.4** Strut/damper conventions: `strut_lower` hardpoint, `damper.reference` (`damper`|`wheel`)
@@ -127,6 +127,7 @@ Spec §23, all optional and backward-compatible:
 - **v0.103** Adjustments and setups (§29): `adjustments[]` (range or list of values on a path or linked paths), `setups[]` (`{path: value}`), `active_setup`; paths use `id` selectors, e.g. `constraints[spring_fl].preload`
 - Viewer v4.7 has a **Geometry** tab (bump camber, bump steer, track and wheel-recession change, kingpin geometry, roll centre) from a JS port of the loop solver; keep it in step with `tools/loop_solver.py`
 - Rule for USD assets (§22.10): poses, animation and solids may exist in an asset only as copies of data the JSON has first; JSON wins; only shapes and appearance live in the asset alone; converters write the JSON first
+- **v0.116** Charger boost response (§10.3.2): `aspiration.chargers[].boost` (`max_pressure` Pa gauge, `spool_time_up/down`, `wastegate_pressure`, `target`, `active_rpm`) and `intercooler`
 - **v0.115** Hand brake (§12.7): `brakes.handbrake` (torque per braked wheel, axle, lever), `lock_control` input `handbrake`, `coupling.close_time`
 - **v0.114** Speed-sensitive differential lock (§10.8): optional `speed_curve` (|Δω| → locking torque), added to `preload + lock·|T_in|`
 - **v0.113** Tyre class and the surface a tyre was fitted on (§11.1, §11.5), the SVJ side of STJ grip rules

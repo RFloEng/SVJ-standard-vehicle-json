@@ -105,6 +105,30 @@ def test_aspiration_findings():
     assert any("not a blower" in w for w in warnings_of(e))
 
 
+def test_charger_boost_findings():
+    e = v8()
+    turbo = {"id": "t", "kind": "turbo", "blades": 9, "wastegate": "external",
+             "boost": {"max_pressure": 150000, "spool_time_up": 0.8, "spool_time_down": 0.4, "wastegate_pressure": 140000, "target": 1.0, "active_rpm": [3000, 7200]},
+             "intercooler": {"efficiency": 0.7, "pressure_drop": 8000}}
+    e["aspiration"] = {"type": "turbo", "chargers": [turbo]}
+    assert warnings_of(e) == []
+    e["aspiration"]["chargers"][0] = {**turbo, "boost": {**turbo["boost"], "wastegate_pressure": 200000}}
+    assert any("never opens" in w for w in warnings_of(e))
+    e["aspiration"]["chargers"][0] = {**turbo, "boost": {**turbo["boost"], "active_rpm": [5000, 4000]}}
+    assert any("not ascending" in w for w in warnings_of(e))
+    e["aspiration"]["chargers"][0] = {**turbo, "boost": {**turbo["boost"], "active_rpm": [9000, 9500]}}
+    assert any("above max_rpm" in w for w in warnings_of(e))
+    e["aspiration"]["chargers"][0] = {**turbo, "wastegate": "none"}
+    assert any("wastegate is 'none'" in w for w in warnings_of(e))
+    blower = {"id": "s", "kind": "roots", "lobes": 3, "pulley_ratio": 2.0, "boost": {"max_pressure": 60000, "active_rpm": [0, 4000]}}
+    e["aspiration"] = {"type": "twin_charged", "chargers": [blower, {**turbo, "boost": {**turbo["boost"], "active_rpm": [3000, 7200]}}]}
+    assert warnings_of(e) == []                                    # 3000..4000 is the handover
+    e["aspiration"]["chargers"][1]["boost"]["active_rpm"] = [5000, 7200]
+    assert any("no charger acts between 4000 and 5000" in w for w in warnings_of(e))
+    e["aspiration"]["chargers"][0]["boost"]["wastegate_pressure"] = 50000
+    assert any("not a turbo" in w for w in warnings_of(e))
+
+
 def test_limiter_curve_and_kind_findings():
     e = v8()
     e["limiter"]["rpm"] = 8000
