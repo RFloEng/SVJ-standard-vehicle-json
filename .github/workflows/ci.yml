@@ -26,3 +26,17 @@ jobs:
         shell: bash
         run: |
           python tools/validate.py examples/*.svj.json examples/*.svj-override.json templates/*.svj.json
+
+  viewer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install -e "svj-py[dev]"
+          python -m playwright install --with-deps chromium
+      - name: Viewer smoke test
+        run: python -m pytest svj-py/tests/test_viewer_smoke.py -q

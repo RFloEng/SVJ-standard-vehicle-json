@@ -134,24 +134,18 @@ body{background:var(--bg);color:var(--tx);font-family:'DM Sans',system-ui,sans-s
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js",
-    "three/examples/jsm/loaders/GLTFLoader.js": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/loaders/GLTFLoader.js",
-    "three/examples/jsm/controls/TransformControls.js": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/controls/TransformControls.js",
-    "three/examples/jsm/environments/RoomEnvironment.js": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/environments/RoomEnvironment.js"
-  },
-  "scopes": {
-    "https://cdn.jsdelivr.net/npm/three@0.180.0/": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js" },
-    "https://cdn.jsdelivr.net/npm/tinyusdz@0.9.10/": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-      "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
-    }
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+    "tinyusdz/": "https://cdn.jsdelivr.net/npm/tinyusdz@0.9.10/"
   }
 }
 </script>
 
 <script type="module">
 import * as THREE from 'three';
+// The viewer converts its own sRGB colours to linear itself (linearizeOwnColours), as it did on three.js r128: keep colour management off.
+THREE.ColorManagement.enabled = false;
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -401,14 +395,14 @@ function buildScene() {
   renderer = new THREE.WebGLRenderer({antialias:true});
   renderer.setSize(W, H);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.outputEncoding = THREE.sRGBEncoding;       // glTF colour textures are sRGB; without this everything looks dark
+  renderer.outputColorSpace = THREE.SRGBColorSpace;   // glTF colour textures are sRGB; without this everything looks dark
   // Surroundings for metals to reflect (they are black without them). Only the materials of loaded meshes use it.
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
   vp.insertBefore(renderer.domElement, vp.firstChild);
 
-  scene.add(new THREE.AmbientLight(0x8899bb, 0.25));
+  scene.add(new THREE.AmbientLight(0x8899bb, 0.25 * Math.PI));     // x PI: three.js r155+ lights are physical, r128's were scaled
 
   // Transform gizmo — single instance reused across mesh selections
   if (transformCtrl) { transformCtrl.dispose(); transformCtrl = null; }
@@ -428,10 +422,12 @@ function buildScene() {
     updateMeshTransformHUD();
     refreshMeshFields();
   });
-  scene.add(transformCtrl);
+  const tcHelper = transformCtrl.getHelper();        // r169+: the controls are not an Object3D any more
+  scene.add(tcHelper);
+  Object.defineProperty(transformCtrl, 'visible', { get() { return tcHelper.visible; }, set(v) { tcHelper.visible = v; }, configurable: true });
 
-  const d1 = new THREE.DirectionalLight(0xffffff, 0.65); d1.position.set(3,5,4); scene.add(d1);
-  const d2 = new THREE.DirectionalLight(0x6688cc, 0.3); d2.position.set(-2,3,-3); scene.add(d2);
+  const d1 = new THREE.DirectionalLight(0xffffff, 0.65 * Math.PI); d1.position.set(3,5,4); scene.add(d1);
+  const d2 = new THREE.DirectionalLight(0x6688cc, 0.3 * Math.PI); d2.position.set(-2,3,-3); scene.add(d2);
 
   groups = {};
   ['grid','axes','frame','labels','chassis','suspension','springs','steering','drivetrain','massBodies','wheels','brakeDiscs','meshes','articulation','collision'].forEach(k => {
@@ -461,7 +457,7 @@ function buildScene() {
     cv.width=w; cv.height=fs+20; ctx.font=`600 ${fs}px JetBrains Mono, monospace`;
     ctx.fillStyle='rgba(15,17,23,0.78)'; ctx.fillRect(0,0,cv.width,cv.height);
     ctx.fillStyle=color; ctx.textBaseline='middle'; ctx.fillText(text,12,cv.height/2);
-    const tex=new THREE.CanvasTexture(cv); tex.minFilter=THREE.LinearFilter; tex.encoding=THREE.sRGBEncoding;
+    const tex=new THREE.CanvasTexture(cv); tex.minFilter=THREE.LinearFilter; tex.colorSpace=THREE.SRGBColorSpace;
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest:false, transparent:true}));
     const h=0.085*Math.max(1,viewFit().s*0.8); sp.scale.set(h*cv.width/cv.height, h, 1); sp.renderOrder=10; return sp;
   };
@@ -3171,7 +3167,7 @@ function loadGLTFBuffer(meshId, data, fileName, isGlb) {
 // the file is ignored; tools/usd2gltf.py makes a full glTF preview.
 let _tinyLoader = null;
 async function readUsdTiny(data, fileName) {
-  const B = 'https://cdn.jsdelivr.net/npm/tinyusdz@0.9.10/';
+  const B = 'tinyusdz/';
   if (!_tinyLoader) {
     const { TinyUSDZLoader } = await import(B + 'TinyUSDZLoader.js');
     const l = new TinyUSDZLoader();
@@ -3192,7 +3188,7 @@ async function readUsdTiny(data, fileName) {
       if (im.data && im.data.length && !im.decoded && MIME[ext]) {
         const bmp = await createImageBitmap(new Blob([im.data], { type: MIME[ext] }), { imageOrientation: 'flipY' });
         out = new THREE.Texture(bmp);
-        out.flipY = false; out.wrapS = THREE.RepeatWrapping; out.wrapT = THREE.RepeatWrapping; out.encoding = THREE.sRGBEncoding; out.needsUpdate = true;
+        out.flipY = false; out.wrapS = THREE.RepeatWrapping; out.wrapT = THREE.RepeatWrapping; out.colorSpace = THREE.SRGBColorSpace; out.needsUpdate = true;
       }
     } catch (e) { out = null; }
     texCache.set(id, out);
@@ -3258,7 +3254,7 @@ async function readUsdTiny(data, fileName) {
 }
 
 async function readUsdThree(data, fileName) {
-  const CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/';
+  const CDN = 'three/examples/jsm/';
   const { USDLoader } = await import(CDN + 'loaders/USDLoader.js');
   const loader = new USDLoader();
   let buf = data;
@@ -3276,7 +3272,7 @@ async function readUsdThree(data, fileName) {
     if (!textures.has(t)) {
       const x = new THREE.Texture(t.image);
       x.wrapS = THREE.RepeatWrapping; x.wrapT = THREE.RepeatWrapping; x.flipY = t.flipY;
-      if (srgb) x.encoding = THREE.sRGBEncoding;
+      if (srgb) x.colorSpace = THREE.SRGBColorSpace;
       x.needsUpdate = true; textures.set(t, x);
     }
     return textures.get(t);
