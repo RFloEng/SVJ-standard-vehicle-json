@@ -9,7 +9,7 @@ REPO = Path(__file__).resolve().parents[2]
 WRAPPERS = {
     "anti_roll_bar": "antirollbar",
     "assemble": "assemble",
-    "camera_check": "cameras",
+    "camera_check": "cameras", "script_check": "scripts",
     "chrono_convert": "chronoconvert",
     "collision_check": "collision",
     "constraints_check": "constraints",

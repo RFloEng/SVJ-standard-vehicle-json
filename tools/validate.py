@@ -36,6 +36,7 @@ from convert_frame import frame_findings  # noqa: E402
 import assemble as _asm  # noqa: E402
 import collision_check as _col  # noqa: E402
 import camera_check as _cam  # noqa: E402
+import script_check as _scr  # noqa: E402
 import setup_check as _setup  # noqa: E402
 import variant_check as _variant  # noqa: E402
 
@@ -160,6 +161,11 @@ def validate_file(svj_path: str, schema: dict, strict: bool) -> bool:
     errors.extend(cam_errors)
     warnings.extend(cam_warnings)
 
+    # Controller scripts (spec §32); a `uri` is read from the folder of the file
+    scr_errors, scr_warnings = _scr.check(doc, str(Path(svj_path).resolve().parent))
+    errors.extend(scr_errors)
+    warnings.extend(scr_warnings)
+
     # Adjustments and setups (spec §29): ranges, paths, and every setup must still validate once applied
     su_errors, su_warnings = _setup.check(doc)
     errors.extend(su_errors)
@@ -218,9 +224,9 @@ def validate_file(svj_path: str, schema: dict, strict: bool) -> bool:
 
     # Version advisory
     version = doc.get("_metadata", {}).get("version", "unknown")
-    if version not in ("0.99", "0.99.1", "0.99.2", "0.99.3", "0.99.4", "0.99.5", "0.99.6", "0.99.7", "0.99.8", "0.100", "0.101", "0.102", "0.103", "0.104", "0.105", "0.106", "0.107", "0.108", "0.109", "0.110", "0.111", "0.112", "0.113", "0.114", "0.115", "0.116", "0.117", "0.118"):
+    if version not in ("0.99", "0.99.1", "0.99.2", "0.99.3", "0.99.4", "0.99.5", "0.99.6", "0.99.7", "0.99.8", "0.100", "0.101", "0.102", "0.103", "0.104", "0.105", "0.106", "0.107", "0.108", "0.109", "0.110", "0.111", "0.112", "0.113", "0.114", "0.115", "0.116", "0.117", "0.118", "0.119"):
         warnings.append(
-            f"_metadata.version is '{version}' — current spec is '0.118' "
+            f"_metadata.version is '{version}' — current spec is '0.119' "
             "(tyre class and the surface a tyre was fitted on)"
         )
 

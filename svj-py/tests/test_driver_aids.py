@@ -95,3 +95,10 @@ def test_a_setup_selects_the_level():
     e, _ = setups.check(d)
     assert not e
     assert setups.apply_setup(d, "wet")["brakes"]["abs"]["active_level"] == 0
+
+
+def test_integer_valued_float_index_is_accepted():
+    d = doc()
+    d["brakes"]["abs"]["active_level"] = 1.0
+    e, _ = findings(d)
+    assert not any("active_level" in x for x in e)

@@ -8,7 +8,7 @@ SVJ (Standard Vehicle JSON) is a universal exchange format for vehicle dynamics 
 
 ```
 spec/SVJ_Spec.md                        THE specification (§1–§30)
-schema/svj.schema.json                  JSON Schema Draft-07 (v0.118)
+schema/svj.schema.json                  JSON Schema Draft-07 (v0.119)
 schema/svj-override.schema.json         Override file structure (v0.98)
 schema/svj-combination.schema.json     Combination file structure (v0.101)
 examples/                               ~30 examples (real cars, 2-axle skeletons, multi-axle skeletons, real multi-axle trucks, visual-binding, articulated-parts, tire file)
@@ -28,6 +28,7 @@ tools/constraints_check.py              Joints, springs, actuators, latches, cou
 tools/loop_solver.py                    Loop-closure solver, suspension gains and alignment (§26)
 tools/assemble.py                       Interfaces, attachments, combination assembly (§27)
 tools/camera_check.py                   Camera positions: the driver's eyes and other views (§31)
+tools/script_check.py                   Lua scripts: controllers and tyre models (§32)
 tools/collision_check.py                Collision-proxy separation per pose (§28)
 tools/setup_check.py                    Adjustment ranges, setups, apply_setup (§29)
 tools/variant_check.py                  Variants: alternative engines, parts, geometries (§29.5)
@@ -117,7 +118,7 @@ Spec §23, all optional and backward-compatible:
 - `gearbox.type: "amt"`; checker validates groups, kerb-load sum and the declared wheelbase; svj-py `axle_groups`, `plated_masses`, weight share from group loads or front/rear group centres; viewer axle-groups panel and correct F/R bias on multi-axle vehicles
 - **`examples/man_tgs_32_430_8x4_twin_steer_tipper.svj.json`** — first real multi-axle vehicle (MAN UK body-builder sheet, May 2022)
 
-## v0.99.3 → v0.118 — Summary (details in CHANGELOG.md)
+## v0.99.3 → v0.119 — Summary (details in CHANGELOG.md)
 
 - **v0.99.3** Differential control: `lock_control` stage chains, `transfer_case.coupling` (§10.6.1)
 - **v0.99.4** Strut/damper conventions: `strut_lower` hardpoint, `damper.reference` (`damper`|`wheel`)
@@ -130,6 +131,7 @@ Spec §23, all optional and backward-compatible:
 - Rule for USD assets (§22.10): poses, animation and solids may exist in an asset only as copies of data the JSON has first; JSON wins; only shapes and appearance live in the asset alone; converters write the JSON first
 - **v0.117** Camera positions (§31): `cameras[]` (driver's eyes, hood, bumper, wheel, chase, exterior; `body`, `position`, `orientation`, `fov`); `tools/camera_check.py`; Chrono `Driver Position` ↔ the driver camera
 - **v0.118** Driver aids: `abs` and `traction_control` gain `levels[]`, `active_level` (selected through an adjustment), `min_speed`, `update_rate`; the TC also slip-angle terms, `cut_range`, `shift_hold_time`; checked by `tools/reference_check.py`
+- **v0.119** Lua scripts (§32): `controllers[]` for driver aids (`kind`, `rate`, signal `inputs`/`outputs`, declarative `fallback`) and a tyre-set `script` for models the Magic Formula cannot replicate (`forces(inputs, dt, state)`; Pacejka stays the standard and the fallback); `script` as `uri`+`sha256` or `source`, `conformance[]` steps, sandbox rules; `tools/script_check.py`; examples `controller_traction_control` and `tire_script_example`
 - **v0.116** Charger boost response (§10.3.2): `aspiration.chargers[].boost` (`max_pressure` Pa gauge, `spool_time_up/down`, `wastegate_pressure`, `target`, `active_rpm`) and `intercooler`
 - **v0.115** Hand brake (§12.7): `brakes.handbrake` (torque per braked wheel, axle, lever), `lock_control` input `handbrake`, `coupling.close_time`
 - **v0.114** Speed-sensitive differential lock (§10.8): optional `speed_curve` (|Δω| → locking torque), added to `preload + lock·|T_in|`

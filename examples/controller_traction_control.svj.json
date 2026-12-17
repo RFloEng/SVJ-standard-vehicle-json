@@ -1,0 +1,84 @@
+{
+  "_metadata": {
+    "specification": "SVJ",
+    "version": "0.119",
+    "coordinate_system": "ISO_8855",
+    "units": "SI",
+    "description": "Minimal file showing a Lua traction-control controller with its declarative fallback (spec 32)."
+  },
+  "driver_controls": {
+    "traction_control": {
+      "enabled": true,
+      "slip_threshold": 0.15,
+      "intervention_mode": "throttle_cut",
+      "response_time": 0.05,
+      "min_speed": 1.4,
+      "cut_range": [
+        0.0,
+        0.8
+      ]
+    }
+  },
+  "controllers": [
+    {
+      "id": "tc",
+      "name": "Traction control",
+      "kind": "traction_control",
+      "rate": 100,
+      "inputs": [
+        "speed",
+        "wheel_slip_ratio"
+      ],
+      "outputs": [
+        "engine_torque_cut"
+      ],
+      "fallback": "driver_controls.traction_control",
+      "script": {
+        "language": "lua",
+        "uri": "scripts/traction_control.lua",
+        "sha256": "b227e64062ff323291d8c38bc07931a4688e763a1a971f8b64cdbee5742401a8",
+        "conformance": [
+          {
+            "dt": 0.05,
+            "inputs": {
+              "speed": 20,
+              "wheel_slip_ratio": {
+                "RL": 0.1,
+                "RR": 0.08000000000000002
+              }
+            },
+            "outputs": {
+              "engine_torque_cut": 0.0
+            }
+          },
+          {
+            "dt": 0.05,
+            "inputs": {
+              "speed": 20,
+              "wheel_slip_ratio": {
+                "RL": 0.35,
+                "RR": 0.27999999999999997
+              }
+            },
+            "outputs": {
+              "engine_torque_cut": 0.8
+            }
+          },
+          {
+            "dt": 0.05,
+            "inputs": {
+              "speed": 0.5,
+              "wheel_slip_ratio": {
+                "RL": 0.35,
+                "RR": 0.27999999999999997
+              }
+            },
+            "outputs": {
+              "engine_torque_cut": 0
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

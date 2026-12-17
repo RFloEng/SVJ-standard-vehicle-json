@@ -33,6 +33,7 @@ dev = [
     "pytest>=7.0",
     "pytest-cov",
     "playwright",                   # headless-browser smoke test of the viewer (also needs a browser: `playwright install chromium`)
+    "lupa",                         # Lua runtime: compiles and runs controller scripts (spec 32); optional, tests skip without it
     "usd-core",                     # pxr: the OpenUSD tests (converters, viewer assets)
 ]
 

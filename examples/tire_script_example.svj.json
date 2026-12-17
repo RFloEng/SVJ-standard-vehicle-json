@@ -1,0 +1,244 @@
+{
+  "_metadata": {
+    "specification": "SVJ",
+    "version": "0.119",
+    "description": "A tyre set with a Lua script and a Magic Formula approximation (spec 32.7).",
+    "coordinate_system": "ISO_8855",
+    "units": "SI",
+    "data_origin": {
+      "type": "calculated",
+      "detail": "Representative MF6.2 coefficients for a UHP summer tire. Not from physical test data.",
+      "confidence": "low"
+    },
+    "alignment_convention": "relative_to_centerline"
+  },
+  "tires": {
+    "sets": {
+      "scripted_245_40r18": {
+        "description": "Tyre modelled by a Lua script (saturating curves with a relaxation lag); the Magic Formula block is the approximation a reader without a Lua runtime uses (spec 32.7).",
+        "size_code": "245/40R18",
+        "source": "estimated",
+        "dimensions": {
+          "section_width": 0.245,
+          "aspect_ratio": 0.4,
+          "rim_diameter_code": 18,
+          "overall_diameter": 0.653,
+          "section_height": 0.098,
+          "tread_width": 0.21
+        },
+        "construction": {
+          "mass": 10.2,
+          "vertical_stiffness": 235000,
+          "vertical_damping": 480,
+          "lateral_stiffness": 135000,
+          "rolling_radius": 0.312,
+          "ply_type": "radial",
+          "speed_rating": "Y",
+          "load_index": 94
+        },
+        "reference": {
+          "load": 4500.0,
+          "pressure": 230000.0,
+          "speed": 25.0,
+          "camber": 0.0
+        },
+        "pacejka": {
+          "model": "MF62",
+          "longitudinal": {
+            "pCx1": 1.685,
+            "pDx1": 1.21,
+            "pDx2": -0.092,
+            "pDx3": 6.5,
+            "pEx1": 0.48,
+            "pEx2": 0.045,
+            "pEx3": -0.082,
+            "pEx4": 0.0,
+            "pKx1": 26.8,
+            "pKx2": -0.185,
+            "pKx3": 0.52,
+            "pHx1": 0.0004,
+            "pHx2": 0.0015,
+            "pVx1": 0.0,
+            "pVx2": 0.0,
+            "pPx1": 0.12,
+            "pPx2": 0.85,
+            "pPx3": 0.32
+          },
+          "lateral": {
+            "pCy1": 1.425,
+            "pDy1": 1.125,
+            "pDy2": -0.185,
+            "pDy3": -3.2,
+            "pEy1": -0.68,
+            "pEy2": -0.415,
+            "pEy3": 0.085,
+            "pEy4": 6.8,
+            "pEy5": 0.0,
+            "pKy1": 18.5,
+            "pKy2": 2.25,
+            "pKy3": 0.45,
+            "pKy4": 2.8,
+            "pKy5": 0.0,
+            "pKy6": -0.95,
+            "pKy7": -0.28,
+            "pHy1": 0.0045,
+            "pHy2": 0.0009,
+            "pHy3": -0.052,
+            "pVy1": -0.058,
+            "pVy2": 0.018,
+            "pVy3": -0.285,
+            "pVy4": -0.195,
+            "pPy1": 2.85,
+            "pPy2": 0.5
+          },
+          "aligning": {
+            "qBz1": 10.25,
+            "qBz2": -1.35,
+            "qBz3": -0.98,
+            "qBz4": -0.85,
+            "qBz5": -0.285,
+            "qBz9": 22.0,
+            "qBz10": 0.0,
+            "qCz1": 1.25,
+            "qDz1": 0.125,
+            "qDz2": -0.0045,
+            "qDz3": 0.0,
+            "qDz4": 6.5,
+            "qDz6": 0.0045,
+            "qDz7": -0.0032,
+            "qDz8": -0.72,
+            "qDz9": 0.185,
+            "qEz1": -1.85,
+            "qEz2": -0.58,
+            "qEz3": 0.0,
+            "qEz4": 0.225,
+            "qEz5": 0.895,
+            "qHz1": 0.0075,
+            "qHz2": 0.0042,
+            "qHz3": -0.142,
+            "qHz4": 0.062
+          },
+          "overturning": {
+            "qsx1": 0.0,
+            "qsx2": 0.0,
+            "qsx3": 0.0
+          },
+          "rolling_resistance": {
+            "qsy1": 0.01,
+            "qsy2": 0.0,
+            "qsy3": 0.0004,
+            "qsy4": 0.0
+          },
+          "combined": {
+            "rBx1": 14.2,
+            "rBx2": 12.5,
+            "rBx3": 0.0,
+            "rCx1": 1.085,
+            "rHx1": 0.0075,
+            "rBy1": 8.65,
+            "rBy2": 6.85,
+            "rBy3": -0.032,
+            "rBy4": 0.0,
+            "rCy1": 1.095,
+            "rHy1": 0.0115,
+            "rVy1": 0.0,
+            "rVy2": 0.0,
+            "rVy3": 0.0,
+            "rVy4": 25.0,
+            "rVy5": 2.5,
+            "rVy6": 12.5
+          }
+        },
+        "relaxation": {
+          "lateral": 0.42,
+          "longitudinal": 0.125
+        },
+        "pressure": 230000.0,
+        "temperature_nominal": 85.0,
+        "script": {
+          "language": "lua",
+          "uri": "scripts/tire_simple.lua",
+          "sha256": "6b9fa65eebf3b8ef2295aef7d305301d8407dc056ea02ca4671f5536276d2c00",
+          "entry": "forces",
+          "conformance": [
+            {
+              "dt": 0.01,
+              "inputs": {
+                "Fz": 4000,
+                "kappa": 0.0,
+                "alpha": 0.05,
+                "gamma": 0,
+                "pressure": 220000,
+                "Vx": 20,
+                "mu": 1
+              },
+              "outputs": {
+                "Mz": -55.801805,
+                "Fy": 2232.072214,
+                "My": 0,
+                "Fx": 0.0
+              }
+            },
+            {
+              "dt": 0.01,
+              "inputs": {
+                "Fz": 4000,
+                "kappa": 0.1,
+                "alpha": 0.0,
+                "gamma": 0,
+                "pressure": 220000,
+                "Vx": 20,
+                "mu": 1
+              },
+              "outputs": {
+                "Mz": -0.0,
+                "Fy": 0.0,
+                "My": 0,
+                "Fx": 4140.091418
+              }
+            },
+            {
+              "dt": 0.01,
+              "inputs": {
+                "Fz": 4000,
+                "kappa": 0.0,
+                "alpha": 0.1,
+                "gamma": 0,
+                "pressure": 220000,
+                "Vx": 20,
+                "mu": 1
+              },
+              "outputs": {
+                "Mz": -38.008994,
+                "Fy": 1954.748244,
+                "My": 0,
+                "Fx": 0.0
+              },
+              "state": {
+                "fy": 0.0
+              }
+            },
+            {
+              "dt": 0.01,
+              "inputs": {
+                "Fz": 0,
+                "kappa": 0.0,
+                "alpha": 0.1,
+                "gamma": 0,
+                "pressure": 220000,
+                "Vx": 20,
+                "mu": 1
+              },
+              "outputs": {
+                "Mz": 0,
+                "Fy": 0,
+                "My": 0,
+                "Fx": 0
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

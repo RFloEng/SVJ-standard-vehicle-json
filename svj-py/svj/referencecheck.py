@@ -350,6 +350,8 @@ def _aid(where, aid, tc, errors, warnings):
         if len(levels) > 1:
             warnings.append(f"{where}: {len(levels)} levels and no active_level; a reader takes the first")
         al = 0
+    if isinstance(al, float) and al.is_integer():
+        al = int(al)
     if not isinstance(al, int) or isinstance(al, bool) or not 0 <= al < len(levels):
         errors.append(f"{where}.active_level {al!r} is not an index into its {len(levels)} levels")
         return

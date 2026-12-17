@@ -61,9 +61,10 @@
             "0.115",
             "0.116",
             "0.117",
-            "0.118"
+            "0.118",
+            "0.119"
           ],
-          "description": "SVJ specification version. '0.97' adds glTF visual binding, '0.98' validation/benchmarks, '0.99' multi-axle vehicles (A{n}{L|R|C} corners, axles, suspension_couplings, multi-wheel stations). '0.99.1' adds axle_groups, plated masses and explicit wheelbase definitions. '0.99.2' extends the glTF visual binding layer: full category set, visual on links/steering/wheels/brakes/springs/dampers/aero, and the 'placement' field for parts defined by hardpoints. '0.99.3' adds differential control: lock_control (dynamic differential lock) and transfer_case.coupling (torque-limited centre coupling). '0.99.4' adds the strut_lower hardpoint convention for MacPherson/Chapman struts and damper.reference ('damper' or 'wheel'). '0.99.5' adds movable parts: constraints[] (joint, spring, actuator between mass bodies), poses[] and chassis.markers. '0.99.6' completes the constraint set: latch, coupling and joint.drive. '0.99.7' adds the optional display name on bodies, constraints and poses, and the naming vocabulary for movable parts. '0.99.8' adds the contact constraint (primitives at markers with a penalty law). '0.100' unifies the suspension: wheel stations are bodies, joints and elements (spring, damper; linear or torsional) with a thin wheel_stations[] list and anti_roll_bars[]; the corner-based suspension section is deprecated. '0.101' adds attachments: interfaces[] (named frames with a role and size), attachments[] (units fitted to this vehicle) and the svj-combination file. '0.102' adds collision proxies: collision[] on the chassis and on mass bodies, and collision_ignore. '0.103'-'0.106' add adjustments/setups, the tyre evaluator formulas and OpenUSD assets. '0.107' adds the engine declaration for sound simulation: kind, cycle, layout/firing angles, aspiration, exhaust, intake, limiter and motor pole pairs. '0.108' adds part-load engine torque and engine braking (torque_curve_closed, part_throttle[]), gearbox shift points and latency, and the torque converter data. '0.109' moves the vehicle frame from SAE J670 to ISO 8855 (X forward, Y left, Z up); see spec 2.1. '0.110' adds the steering wheel placement (position, column_axis, column_rake) and the steering consistency checks (spec 8.7), and the steering box linkage of the multibody model (spec 25.4). '0.111' adds reference_pose, the spring force law (preload at the reference pose), the chassis remainder and inertia rule, brakes.proportioning, aerodynamics.coefficients.cpm_reference and the bushing, wheel spin, damper and LSD conventions (spec 7.2.3, 7.4, 12.6, 13.3, 24.4, 24.5). '0.113' adds the tyre class and the surface a tyre was fitted on (spec 11.5). '0.114' adds the optional speed_curve of a differential, the locking torque from the speed difference of its outputs, for viscous couplings (spec 10.8). '0.115' adds the hand brake (brakes.handbrake, the lock_control input 'handbrake') and transfer_case.coupling.close_time (spec 12.7, 10.8.1, 10.6.1). '0.116' adds the charger boost response (engine.aspiration.chargers[].boost and .intercooler, spec 10.3.2). '0.117' adds cameras[] (spec 31). '0.118' adds selectable levels and more parameters to the ABS and the traction control (spec 12.4.1, 16.4.1)."
+          "description": "SVJ specification version. '0.97' adds glTF visual binding, '0.98' validation/benchmarks, '0.99' multi-axle vehicles (A{n}{L|R|C} corners, axles, suspension_couplings, multi-wheel stations). '0.99.1' adds axle_groups, plated masses and explicit wheelbase definitions. '0.99.2' extends the glTF visual binding layer: full category set, visual on links/steering/wheels/brakes/springs/dampers/aero, and the 'placement' field for parts defined by hardpoints. '0.99.3' adds differential control: lock_control (dynamic differential lock) and transfer_case.coupling (torque-limited centre coupling). '0.99.4' adds the strut_lower hardpoint convention for MacPherson/Chapman struts and damper.reference ('damper' or 'wheel'). '0.99.5' adds movable parts: constraints[] (joint, spring, actuator between mass bodies), poses[] and chassis.markers. '0.99.6' completes the constraint set: latch, coupling and joint.drive. '0.99.7' adds the optional display name on bodies, constraints and poses, and the naming vocabulary for movable parts. '0.99.8' adds the contact constraint (primitives at markers with a penalty law). '0.100' unifies the suspension: wheel stations are bodies, joints and elements (spring, damper; linear or torsional) with a thin wheel_stations[] list and anti_roll_bars[]; the corner-based suspension section is deprecated. '0.101' adds attachments: interfaces[] (named frames with a role and size), attachments[] (units fitted to this vehicle) and the svj-combination file. '0.102' adds collision proxies: collision[] on the chassis and on mass bodies, and collision_ignore. '0.103'-'0.106' add adjustments/setups, the tyre evaluator formulas and OpenUSD assets. '0.107' adds the engine declaration for sound simulation: kind, cycle, layout/firing angles, aspiration, exhaust, intake, limiter and motor pole pairs. '0.108' adds part-load engine torque and engine braking (torque_curve_closed, part_throttle[]), gearbox shift points and latency, and the torque converter data. '0.109' moves the vehicle frame from SAE J670 to ISO 8855 (X forward, Y left, Z up); see spec 2.1. '0.110' adds the steering wheel placement (position, column_axis, column_rake) and the steering consistency checks (spec 8.7), and the steering box linkage of the multibody model (spec 25.4). '0.111' adds reference_pose, the spring force law (preload at the reference pose), the chassis remainder and inertia rule, brakes.proportioning, aerodynamics.coefficients.cpm_reference and the bushing, wheel spin, damper and LSD conventions (spec 7.2.3, 7.4, 12.6, 13.3, 24.4, 24.5). '0.113' adds the tyre class and the surface a tyre was fitted on (spec 11.5). '0.114' adds the optional speed_curve of a differential, the locking torque from the speed difference of its outputs, for viscous couplings (spec 10.8). '0.115' adds the hand brake (brakes.handbrake, the lock_control input 'handbrake') and transfer_case.coupling.close_time (spec 12.7, 10.8.1, 10.6.1). '0.116' adds the charger boost response (engine.aspiration.chargers[].boost and .intercooler, spec 10.3.2). '0.117' adds cameras[] (spec 31). '0.118' adds selectable levels and more parameters to the ABS and the traction control (spec 12.4.1, 16.4.1). '0.119' adds controllers[], Lua scripts for driver aids and other behaviour (spec 32)."
         },
         "description": {
           "type": "string"
@@ -945,6 +946,25 @@
               }
             }
           }
+        }
+      }
+    },
+    "controllers": {
+      "type": "array",
+      "description": "Controllers scripted in Lua: driver aids and other behaviour (v0.119, spec 32).",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["id", "kind", "rate", "inputs", "outputs", "script"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "kind": { "enum": ["abs", "traction_control", "stability_control", "launch_control", "custom"] },
+          "rate": { "type": "number", "exclusiveMinimum": 0, "description": "Fixed call rate (Hz)." },
+          "inputs": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Signals read (spec 32.3)." },
+          "outputs": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Signals written (spec 32.3)." },
+          "fallback": { "type": "string", "description": "Path (spec 29.1) of the declarative aid a reader without a Lua runtime uses." },
+          "script": { "$ref": "#/definitions/script" }
         }
       }
     },
@@ -4210,6 +4230,37 @@
         }
       ]
     },
+    "script": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["language"],
+      "description": "Lua code of a controller or a tyre model (v0.119, spec 32.2).",
+      "properties": {
+        "language": { "enum": ["lua"] },
+        "uri": { "type": "string", "description": "Relative path of the script file, inside the folder of the SVJ file." },
+        "source": {
+          "description": "The script inline: a string or an array of lines.",
+          "oneOf": [ { "type": "string" }, { "type": "array", "items": { "type": "string" } } ]
+        },
+        "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$", "description": "SHA-256 of the file named by uri." },
+        "entry": { "type": "string", "description": "Name of the function called each step (default step; forces for a tyre)." },
+        "conformance": {
+          "type": "array",
+          "description": "Steps every interpreter must reproduce: inputs, dt, optional state, and the expected outputs (spec 32.5).",
+          "items": {
+            "type": "object",
+            "required": ["inputs", "outputs"],
+            "properties": {
+              "dt": { "type": "number", "exclusiveMinimum": 0 },
+              "state": { "type": "object" },
+              "inputs": { "type": "object" },
+              "outputs": { "type": "object" },
+              "tolerance": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
     "tire_set": {
       "type": "object",
       "additionalProperties": true,
@@ -4286,6 +4337,7 @@
             }
           }
         },
+        "script": { "$ref": "#/definitions/script", "description": "A tyre model in Lua, for models the Magic Formula does not cover (v0.119, spec 32.7). Without pacejka the script is the model; with it, the script wins and pacejka is the approximation a reader without Lua uses." },
         "pacejka": {
           "type": "object",
           "required": [
