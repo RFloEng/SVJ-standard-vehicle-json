@@ -83,18 +83,31 @@ def test_every_example_opens(page, name):
     assert page.problems == []
 
 
-@pytest.mark.parametrize("mesh", ["chrono_synth.glb", "chrono_nissan_patrol.glb", "chrono_nissan_patrol.usdc"])
-def test_meshes_load(page, mesh):
+@pytest.mark.parametrize("mesh", ["chrono_synth.usdc", "chrono_nissan_patrol.usdc"])
+def test_usdc_meshes_load(page, mesh):
     _open(page, "glb-file-input", REPO / "examples" / "meshes" / mesh)
+    _toast(page, "✓")
+    assert page.problems == []
+
+
+def _convert(tool, src, dst):
+    subprocess.run([sys.executable, str(REPO / "tools" / tool), str(src), str(dst)], check=True, capture_output=True)
+
+
+def test_a_glb_loads(page, tmp_path):
+    pytest.importorskip("pxr")
+    out = tmp_path / "patrol.glb"
+    _convert("usd2gltf.py", REPO / "examples" / "meshes" / "chrono_nissan_patrol.usdc", out)
+    _open(page, "glb-file-input", out)
     _toast(page, "✓")
     assert page.problems == []
 
 
 def test_a_usdz_loads(page, tmp_path):
     pytest.importorskip("pxr")
-    out = tmp_path / "patrol.usdz"
-    subprocess.run([sys.executable, str(REPO / "tools" / "gltf2usd.py"), str(REPO / "examples" / "meshes" / "chrono_nissan_patrol.glb"), str(out)],
-                   check=True, capture_output=True)
+    glb, out = tmp_path / "patrol.glb", tmp_path / "patrol.usdz"
+    _convert("usd2gltf.py", REPO / "examples" / "meshes" / "chrono_nissan_patrol.usdc", glb)
+    _convert("gltf2usd.py", glb, out)
     _open(page, "glb-file-input", out)
     _toast(page, "✓")
     assert page.problems == []
