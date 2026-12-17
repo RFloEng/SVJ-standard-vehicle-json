@@ -1,6 +1,6 @@
 # Proposal: differential control and centre couplings
 
-**Status:** revised, being implemented · **Target:** v0.99.3 (additive; same patch-level policy as v0.99.2) · **Origin:** the game → SVJ converter audit
+**Status:** revised, being implemented · **Target:** v0.99.3 (additive; same patch-level policy as v0.99.2) · **Origin:** game → SVJ converter audit
 
 > Revision notes (vs. the first draft): `coupling.type` removed (it duplicated
 > `transfer_case.type`) and replaced by an optional `mechanism`; `primary_axle` deferred;
@@ -10,7 +10,7 @@
 
 ## 1. Why
 
-Auditing the a game → SVJ converter against a library of 1,398 the game cars showed that the SVJ powertrain schema covers the *static* description
+Auditing a game → SVJ converter against a library of 1,398 cars showed that the SVJ powertrain schema covers the *static* description
 of a differential well (`type`, `preload`, `lock_power`, `lock_coast`, `ramp_angle_*`,
 `transfer_case.torque_split`, `transfer_case.center_diff`) but has no way to express two
 things that real and simulated AWD drivelines use:
@@ -26,21 +26,21 @@ other tools (simulators, viewers) can use it.
 
 ## 2. What already maps (no change needed)
 
-| the game (`drivetrain.ini`) | SVJ | Notes |
+| Game (`drivetrain.ini`) | SVJ | Notes |
 |---|---|---|
 | `[TRACTION] TYPE` RWD / FWD / AWD / AWD2 | `powertrain.layout`, `vehicle_info.drive_type` | AWD2 → `AWD` |
-| `[GEARS] GEAR_n`, `FINAL`, `GEAR_R` | `gearbox.ratios`, `differentials[].final_drive`, `gearbox.reverse_ratios` | the game writes the reverse ratio negative; SVJ stores its magnitude |
+| `[GEARS] GEAR_n`, `FINAL`, `GEAR_R` | `gearbox.ratios`, `differentials[].final_drive`, `gearbox.reverse_ratios` | The game writes the reverse ratio negative; SVJ stores its magnitude |
 | `[CLUTCH] MAX_TORQUE` | `clutch.max_torque` | |
 | `[DIFFERENTIAL] POWER / COAST / PRELOAD` | `differentials[].lock_power / lock_coast / preload` | single diff (RWD/FWD) |
 | `[AWD] FRONT_DIFF_* / REAR_DIFF_*` | `differentials[]` with `location: front / rear` | one entry per axle |
-| `[AWD] FRONT_SHARE` | `transfer_case.torque_split = [front, 1 - front]` | the game writes a percentage (47) in 471 of 505 cars, a fraction in the rest |
+| `[AWD] FRONT_SHARE` | `transfer_case.torque_split = [front, 1 - front]` | The game writes a percentage (47) in 471 of 505 cars, a fraction in the rest |
 | `[AWD] CENTRE_DIFF_*` | `transfer_case.center_diff` | |
 
 ## 3. Gaps and proposed additions
 
 ### 3.1 `lock_control` — a dynamic differential lock
 
-**Evidence.** 102 the game cars ship `ctr_awd_center_lock.ini`, a list of controllers that
+**Evidence.** 102 cars ship `ctr_awd_center_lock.ini`, a list of controllers that
 modulate the centre-diff lock. Each controller reads an `INPUT` (`GEAR`, `BRAKE`,
 `REAR_SPEED_RATIO`; the file's comments also list `OVERSTEER_FACTOR` and
 `SLIPANGLE_FRONT/REAR_AVERAGE/MAX`), maps it through a LUT, and combines the result with
@@ -103,7 +103,7 @@ block), and the units of `UP_LIMIT` / `DOWN_LIMIT` and of the game's slip-angle 
 
 ### 3.2 `transfer_case.coupling` — torque-limited centre coupling
 
-**Evidence.** 35 the game cars use `TYPE=AWD2` (95 carry an `[AWD2]` section); their centre is
+**Evidence.** 35 cars use `TYPE=AWD2` (95 carry an `[AWD2]` section); their centre is
 described by `CENTRE_RAMP_TORQUE` and `CENTRE_MAX_TORQUE` (e.g. Porsche 993 C4: 40.9 / 816.6 Nm,
 Lamborghini Diablo VT: 103 / 610.7 Nm) instead of a fixed `FRONT_SHARE`. These are
 rear-biased cars with a coupling feeding the front axle.
@@ -129,12 +129,12 @@ is an on-demand coupling, so it is used together with `transfer_case.type: "on_d
 
 ### 3.3 Rarer parameters — deferred
 
-the game also has `[DIFFERENTIAL] RAMP_POWER / RAMP_COAST / RAMP_LOCK_LUT` (4 cars) and
+The game also has `[DIFFERENTIAL] RAMP_POWER / RAMP_COAST / RAMP_LOCK_LUT` (4 cars) and
 `VISCOUS_FACTOR_1 / _2 / _EXP / _EXP_K` (1 car). Their semantics are not documented and the
 population is tiny, so they remain in the converter's extension block
 (`x_game.drivetrain.differential_extra`). Revisit if more sources need them.
 
-Also deferred: `coupling.primary_axle` (which axle is driven directly). the game does not provide
+Also deferred: `coupling.primary_axle` (which axle is driven directly). The game does not provide
 it, so nothing would populate it; add it when a source does.
 
 ## 4. Validation
@@ -167,11 +167,11 @@ converter writes the proposed shapes under extension keys, so promoting them is 
 | `…center_diff.x_lock_control` | `…center_diff.lock_control` |
 | `transfer_case.x_coupling` | `transfer_case.coupling` |
 
-The raw the game values stay in `x_game.drivetrain` either way.
+The raw game values stay in `x_game.drivetrain` either way.
 
 ## 6. Open questions
 
 1. Is a flat list of stages enough, or do some simulators need branching (one stage reading
    the output of another)? Parallel power/coast chains are covered by the array form.
-2. the game's `FILTER` semantics (decides whether a lossless conversion to a time constant exists).
+2. The game's `FILTER` semantics (decides whether a lossless conversion to a time constant exists).
 3. Slip-angle input units in the game's controllers (rad assumed here).

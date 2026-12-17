@@ -12,7 +12,7 @@
 
 ## 1. Executive Summary
 
-This proposal adds **explicit multibody topology** to SVJ, enabling direct exchange with professional multibody dynamics tools (multibody tools, multibody tools, MBD for FE software, etc.) while preserving full backward compatibility with existing SVJ files.
+This proposal adds **explicit multibody topology** to SVJ, enabling direct exchange with professional multibody dynamics tools (commercial multibody packages, etc.) while preserving full backward compatibility with existing SVJ files.
 
 Instead of adding parallel top-level arrays (which would duplicate existing SVJ concepts), this proposal **extends** the existing suspension corner structure with three new optional features:
 
@@ -20,7 +20,7 @@ Instead of adding parallel top-level arrays (which would duplicate existing SVJ 
 2. **Explicit joint types** on links and connections
 3. **Body references** linking suspension parts to chassis mass bodies
 
-This means existing SVJ files remain valid, simpler tools keep working with hardpoints as before, and multibody-class converters get the explicit topology they need.
+This means existing SVJ files remain valid, simpler tools keep working with hardpoints as before, and multibody-tool converters get the explicit topology they need.
 
 ---
 
@@ -37,7 +37,7 @@ SVJ v0.95 describes suspension topology through:
 
 This is sufficient for most game engines and simplified simulation tools. A converter can infer that a double-wishbone upper arm connects chassis to upright via a ball joint at `hardpoints.upper_ball_joint`.
 
-### 2.2 What multibody/multibody tools need
+### 2.2 What multibody tools need
 
 Professional multibody tools require:
 
@@ -48,7 +48,7 @@ Professional multibody tools require:
 
 ### 2.3 Gap analysis
 
-| Concept | SVJ v0.95 | multibody | Gap |
+| Concept | SVJ v0.95 | Multibody tools | Gap |
 |---------|-----------|-------|-----|
 | Body positions | `mass_bodies`, `upright.mass` | PART | No explicit link between them |
 | Reference points | `hardpoints` (position only) | MARKER | Missing orientation |
@@ -63,7 +63,7 @@ Professional multibody tools require:
 1. **Extend, don't duplicate** — add fields to existing structures, not parallel arrays
 2. **All additions optional** — existing files must remain valid without changes
 3. **Named objects, not ID arrays** — follow SVJ convention of named keys in objects
-4. **Orientation via quaternion** — compact, singularity-free, multibody-native
+4. **Orientation via quaternion** — compact, singularity-free, native in multibody tools
 5. **Reference by path** — joints reference existing hardpoints and links by their SVJ path
 6. **Solver-agnostic** — describe physics, not solver syntax
 
@@ -453,12 +453,12 @@ Add optional fields to `mass_body` for multibody tools:
 
 ---
 
-## 6. Mapping to multibody tools
+## 6. Mapping to a multibody tool
 
-| SVJ Path | multibody Entity | Notes |
+| SVJ Path | Multibody entity | Notes |
 |----------|-------------|-------|
-| `chassis.mass_bodies[id]` | `PART` | Each mass_body becomes an multibody part |
-| `mass_body.markers.{name}` | `MARKER` on that part | Position + orientation to multibody marker |
+| `chassis.mass_bodies[id]` | `PART` | Each mass_body becomes a part |
+| `mass_body.markers.{name}` | `MARKER` on that part | Position + orientation to a marker |
 | `upright.hardpoints.{name}.orientation` | `MARKER` orientation on upright part | |
 | `link.joint_type` | `JOINT` type | spherical to SPHERICAL, revolute to REVOLUTE |
 | `link.inboard_joint_type` | `JOINT` at chassis mount | |
@@ -470,7 +470,7 @@ Add optional fields to `mass_body` for multibody tools:
 
 ### Inference rules when multibody fields are absent
 
-When an SVJ file omits the extended fields, an multibody converter should apply these defaults:
+When an SVJ file omits the extended fields, a multibody converter should apply these defaults:
 
 | system_type | Link | Outboard joint | Inboard joint |
 |-------------|------|---------------|---------------|
@@ -495,7 +495,7 @@ When an SVJ file omits the extended fields, an multibody converter should apply 
 - Bushings: `orientation` omitted means identity (aligned with vehicle axes)
 - Mass bodies: `parent` and `markers` omitted means works exactly as today
 
-A "simple" converter (game engine, basic sim) reads exactly what it reads today and ignores the new fields. An "advanced" converter (multibody, multibody tools) reads the extended fields when present, falls back to inference when absent.
+A "simple" converter (game engine, basic sim) reads exactly what it reads today and ignores the new fields. An "advanced" converter (multibody tools) reads the extended fields when present, falls back to inference when absent.
 
 ---
 
@@ -525,5 +525,5 @@ The following are explicitly out of scope for this proposal:
 - **Flexible bodies** (FE meshes, modal bodies) — future extension
 - **Contact geometry** (tire-road, bump stop contact) — already handled by tire models
 - **Solver settings** (step size, integrator type) — not SVJ's role
-- **Subsystem templates** (multibody .tpl files) — SVJ describes physics, not tool workflow
+- **Subsystem templates** (tool template files) — SVJ describes physics, not tool workflow
 - **Constraints** (motion drivers, position constraints) — solver-specific

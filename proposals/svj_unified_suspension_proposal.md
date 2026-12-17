@@ -79,7 +79,7 @@ tool can compute them and report a mismatch instead of storing two sources of tr
 A suspension is a closed kinematic loop, and `poses` today follow joint chains (trees). To use the unified
 model for wheel travel, camber and toe curves, svj-py needs a **loop-closure solver** (assembly equations,
 Newton iteration, wheel travel as the driving coordinate). That is a separate step. Until then, a solver
-such as multibody or multibody tools receives the full body / joint graph, which is the point of the change.
+such as multibody tools receive the full body / joint graph, which is the point of the change.
 
 ### 3.6 Couplings between axles
 
@@ -121,7 +121,7 @@ reads corners today), 12 examples and the template.
 2. **Where bodies live:** **`chassis.mass_bodies`** keeps holding every body of the vehicle (uprights, links, wheels, rack, loader parts); the spec says so explicitly, and `mass_bodies_complete` keeps its meaning.
 3. **Wheel-rate conversion:** the migration **estimates the motion ratio from the mount geometry and flags the result** (`x_converted_from_wheel_rate`, with the ratio used), so an estimate is never mistaken for measured data. A given `motion_ratio` is always used instead.
 4. **Leaf springs:** a **`spring` at the axle seat plus end joints** (eye, shackle, slipper), keeping the hysteresis and end-friction fields; the leaf pack is not a flexible body.
-5. **Loop solver:** **the next step**, after the model, migration, tools and viewer. Solvers such as multibody or multibody tools already receive the full body / joint graph from the model.
+5. **Loop solver:** **the next step**, after the model, migration, tools and viewer. Multibody solvers already receive the full body / joint graph from the model.
 6. **Names:** a body that corresponds to a well-known part **keeps that part's canonical name** (`upright_fl`, `upper_wishbone_fl`, `tie_rod_fl`, `rack`), with its meaning in `description` and a display `name` (`"Upright FL"` · *"Upright / knuckle / hub carrier"*). The migration and every template use the vocabulary of `docs/naming_convention.md`; the checker flags an alias of a known part (the advisory of v0.99.7, now covering the suspension parts too). The mechanism is defined by the components, never by the name.
 
 ## 7. Phases

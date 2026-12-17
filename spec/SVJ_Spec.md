@@ -4,8 +4,8 @@
 
 SVJ is a **modular, entity-based exchange format** for vehicle dynamics data. Its purpose is to provide a single source of truth that can be consumed by:
 
-- **Game-oriented simulators** (a game, a node-beam game, a game simulator)
-- **Professional tools** (a vehicle-dynamics package, a vendor, multibody tools, numerical software)
+- **Game-oriented simulators** (real-time driving games)
+- **Professional tools** (multibody and vehicle-dynamics packages)
 - **Custom applications** (telemetry analysis, setup tools, engineering calculators)
 
 ### Design Principles
@@ -110,7 +110,7 @@ An **override file** (`*.svj-override.json`) is a separate file type that names 
 {
   "_metadata": {
     "specification": "SVJ-OVERRIDE",
-    "version": "0.113",
+    "version": "0.115",
     "base": "./bmw_e30_325i_semi_trailing.svj.json",
     "description": "Quick steering rack, DOE variant 3"
   },
@@ -171,7 +171,7 @@ Every top-level key except `_metadata` is OPTIONAL. A file containing only `_met
 | `units`              | string  | YES      | Always `"SI"`                               |
 | `created`            | string  | no       | ISO 8601 timestamp                          |
 | `author`             | string  | no       | Author or tool name                         |
-| `source_format`      | string  | no       | Origin format if converted (e.g. `"the game"`, `"a node-beam game"`) |
+| `source_format`      | string  | no       | Origin format if converted (e.g. `"tir"`, `"chrono_json"`) |
 
 ---
 
@@ -303,7 +303,7 @@ The vehicle body/frame is not infinitely rigid. Chassis torsional stiffness dire
 
 > **Typical values:** Open-top roadster (MX-5, S2000): 4,000–10,000 Nm/deg. Modern coupe: 25,000–40,000 Nm/deg. Race car with cage: 15,000–30,000 Nm/deg. Full monocoque (F1, LMP): 40,000+ Nm/deg.
 
-> **Why it matters:** A chassis with low torsional stiffness effectively has a "third spring" between front and rear axles. This changes the effective roll stiffness distribution, making anti-roll bar tuning less predictable. Most simple sims assume infinite stiffness; advanced tools (multibody tools Flex, a game simulator) model chassis flex explicitly.
+> **Why it matters:** A chassis with low torsional stiffness effectively has a "third spring" between front and rear axles. This changes the effective roll stiffness distribution, making anti-roll bar tuning less predictable. Most simple sims assume infinite stiffness; advanced tools model chassis flex explicitly.
 
 ### 7.4 `reference_pose` *(v0.111)*
 
@@ -910,9 +910,9 @@ Required for `torsion_beam`, `solid_axle`, `de_dion`, `parallelogram` and `pendu
 A bushing describes the elastic and damping properties of a rubber or hydro mount at a suspension joint. Each bushing has 6 degrees of freedom: 3 translational (radial X, radial Y, axial Z in the bushing's local frame) and 3 rotational (conical, torsional, cardanic).
 
 **Three-tier compliance model:**
-1. **Tier 1 — Rigid:** No compliance data. All joints are rigid. (Simple sims, the game basic)
-2. **Tier 2 — Summary:** `compliance_summary` at corner level with scalar toe/camber stiffness. (the game extended, simple models)
-3. **Tier 3 — Full:** `bushings` array on each link with per-joint 6-DOF stiffness. (multibody tools, a game simulator, a vehicle-dynamics package)
+1. **Tier 1 — Rigid:** No compliance data. All joints are rigid. (Simple sims)
+2. **Tier 2 — Summary:** `compliance_summary` at corner level with scalar toe/camber stiffness. (simple models)
+3. **Tier 3 — Full:** `bushings` array on each link with per-joint 6-DOF stiffness. (multibody tools, detailed simulators)
 
 A parser SHOULD use the highest-fidelity data available. If Tier 3 is present, it takes precedence over Tier 2. If neither is present, assume rigid joints.
 
@@ -952,7 +952,7 @@ Simplified compliance model at the corner level. These scalar values capture the
 | `longitudinal_stiffness` | number | no  | Longitudinal force → fore-aft deflection (N/m)           |
 | `lateral_stiffness` | number | no       | Lateral force → lateral deflection (N/m)                 |
 
-> **Usage:** A sim that doesn't model per-bushing compliance (like a game) can read `toe_stiffness` and `camber_stiffness` directly. If both Tier 2 and Tier 3 data exist, Tier 3 is authoritative; a validator MAY check that the summary is consistent with the bushing data.
+> **Usage:** A sim that doesn't model per-bushing compliance (such as many game simulators) can read `toe_stiffness` and `camber_stiffness` directly. If both Tier 2 and Tier 3 data exist, Tier 3 is authoritative; a validator MAY check that the summary is consistent with the bushing data.
 
 ### 9.12 `static_setup` — Installed Ride State
 
@@ -1451,6 +1451,7 @@ For AWD systems with no fixed split, where the centre transmits torque up to a l
 | `max_torque`  | number | YES      | Maximum torque the coupling transmits (Nm, > 0)                     |
 | `ramp_torque` | number | no       | Torque at which the coupling starts to engage (Nm); MUST NOT exceed `max_torque` |
 | `mechanism`   | string | no       | `"viscous"`, `"clutch_pack"`, `"electronic"`; omit when unknown      |
+| `close_time`  | number | no       | Time the coupling takes to close again after it was opened, for example by the handbrake (s) *(v0.115)* |
 
 ```json
 "transfer_case": {
@@ -1506,6 +1507,7 @@ Array of differential units. Each entry describes one differential with its loca
 | `lock_power`     | number  | no       | Locking ratio under power (0.0–1.0)                  |
 | `lock_coast`     | number  | no       | Locking ratio on coast/overrun (0.0–1.0)             |
 | `lock_control`   | object \| array | no | Dynamic lock modulation *(v0.99.3, §10.8.1)*      |
+| `speed_curve`    | `curve2d` | no     | Locking torque from the speed difference of the outputs: `\|ω_a − ω_b\|` (rad/s) → torque (Nm) *(v0.114, below)* |
 | `ramp_angle_power`| number | no       | LSD power ramp angle (deg) — for asymmetric LSDs     |
 | `ramp_angle_coast`| number | no       | LSD coast ramp angle (deg)                           |
 | `efficiency`     | number  | no       | Mechanical efficiency (0.0–1.0, e.g. 0.95)          |
@@ -1522,6 +1524,13 @@ The differential thermal model uses the same schema as §10.5.1 (`oil_capacity`,
 > **`final_drive` moved here:** In v0.5.x, `final_drive` was in `transmission`. From v0.6.0 it belongs to the differential, because in AWD systems front and rear diffs may have different final drive ratios. For backward compatibility, parsers SHOULD also check `gearbox.final_drive` as a fallback.
 
 > **Locking torque** *(v0.111)*. The locking torque of a limited-slip differential is `T_lock = preload + lock · |T_in|`, with `lock` equal to `lock_power` when the input torque drives (`T_in > 0`) and `lock_coast` on overrun, `|T_in|` the torque into the differential; the torque transferred toward the slower output is at most `T_lock` and never reverses the speed difference. `ramp_angle_power` and `ramp_angle_coast` are the mechanical origin of `lock_power` and `lock_coast` and are **informative**: when both are present the `lock_*` values win, and an evaluator uses no formula of the angles.
+
+> **Speed-sensitive locking** *(v0.114)*. A viscous coupling locks by the speed difference of its outputs, not by the input torque. `speed_curve` gives that torque directly: x is `|ω_a − ω_b|` in rad/s, y the locking torque in Nm. x is strictly increasing and not negative, the first point is normally `[0, 0]`, y is not negative; linear interpolation, clamped at both ends. The curve **adds** to the torque-sensitive part: `T_lock = preload + lock · |T_in| + speed_curve(|ω_a − ω_b|)`, and the torque still moves toward the slower output, never reversing the difference. A curve rather than coefficients, so an evaluator needs no formula and any law (linear, saturating, a silicone-fluid hump) can be sampled into it. Meaningful for `lsd_viscous`, `lsd_clutch`, `lsd_torsen` and `active` and on `transfer_case.center_diff`; the checker warns on `open`, `locked` and `spool`. A coupling that works on speed difference only is `lsd_viscous` with no `lock_power`, `lock_coast` or `preload`. Origin: issue 2. Not covered: wear of a clutch pack during a run, which is state and not a description of the car; a Torsen bias ratio, which is a separate proposal.
+
+```json
+{ "id": "diff_center", "location": "center", "type": "lsd_viscous", "final_drive": 1.0,
+  "speed_curve": [[0, 0], [0.5, 75], [1, 125], [2, 187], [5, 241], [20, 248]] }
+```
 
 > **Asymmetric LSD:** The 2024 MX-5 ND3 uses a conical clutch LSD with different ramp angles for power and coast. `ramp_angle_power` and `ramp_angle_coast` capture this asymmetry. Lower angle = more aggressive locking.
 
@@ -1553,6 +1562,7 @@ Each stage:
 | `speed`                               | m/s   | Vehicle speed |
 | `rear_speed_ratio`                    | –     | Rear axle speed ÷ front axle speed |
 | `oversteer_factor`                    | –     | Simulator-defined oversteer indicator |
+| `handbrake`                           | 0–1   | Hand brake lever position, 0 released, 1 fully pulled *(v0.115, §12.7)* |
 | `slip_angle_front`, `slip_angle_rear` | rad   | Axle-average slip angle |
 
 **Units and clamping.** `lock_power` / `lock_coast` are dimensionless fractions 0–1 and `preload` is in Nm. The running value may leave that range between stages (a gear multiplier of 12.8 is legal); the **final** value is clamped to the target's valid range (0–1 for the locks, ≥ 0 for the preload) before use.
@@ -1886,7 +1896,7 @@ The brush model is the simplest physically-based tire force model. It treats the
 
 > **Derived quantities:** From the brush model parameters, a solver computes cornering stiffness as: `Cα = (c_lat × a² × w) / 3` where `c_lat` is tread lateral stiffness, `a` is half the contact length, and `w` is contact width. Peak force = `μ × Fz`. No empirical curve fitting is needed — the force-slip shape is a direct consequence of the physics.
 
-> **When to use brush model:** When the goal is a physics-first model with transparent parameters that can be derived from material properties and geometry. The brush model is the foundation that Pacejka and TMeasy fit curves to. Some modern racing simulators (a game simulator) use enhanced brush models internally for their transparent physical behavior, especially under combined slip.
+> **When to use brush model:** When the goal is a physics-first model with transparent parameters that can be derived from material properties and geometry. The brush model is the foundation that Pacejka and TMeasy fit curves to. Some modern racing simulators use enhanced brush models internally for their transparent physical behavior, especially under combined slip.
 
 ---
 
@@ -2121,6 +2131,7 @@ The top-level `brakes` object describes the complete braking system: pedal, boos
 | `bias_type`       | string | no       | `"fixed"`, `"adjustable"`, `"electronic"`    |
 | `proportioning`   | object | no       | Pressure limiting to the rear circuit (§12.6) *(v0.111)* |
 | `line_pressure_max`| number| no       | Maximum hydraulic line pressure (Pa)         |
+| `handbrake`       | object | no       | Hand brake / parking brake (§12.7) *(v0.115)* |
 | `abs`             | object | no       | Anti-lock braking system (§12.4)             |
 | `esc`             | object | no       | Electronic stability control (§12.5)         |
 
@@ -2219,6 +2230,25 @@ T_brake = F_friction × R_eff    Brake torque at wheel (Nm)
 | `type` | string | `"none"` (default), `"fixed_ratio"` (rear pressure = `ratio` · front pressure), `"knee"` (rear pressure follows the front up to `knee_pressure`, then rises by `ratio` per unit of front pressure) |
 | `knee_pressure` | number | Pa, for `knee` |
 | `ratio` | number | 0–1 |
+
+### 12.7 `handbrake` *(v0.115)*
+
+A hand brake (parking brake, rally hand brake) acts on one axle and is independent of the hydraulic circuits of §12.6.
+
+| Key              | Type    | Required | Description |
+|------------------|---------|----------|-------------|
+| `torque`         | number  | YES      | Braking torque of **each braked wheel** at full lever (Nm, > 0) |
+| `axle`           | string  | YES      | The braked axle: `"rear"` or `"front"` |
+| `lever`          | object  | no       | `position` `[x, y, z]` of the lever in the vehicle frame, for visuals and controls |
+
+The torque at the wheel is `lever_position · torque` with `lever_position` in 0–1, the same lever position that the `lock_control` input `handbrake` (§10.8.1) reads. A car whose hand brake also opens the drivetrain on that axle states it once, in the drivetrain: a differential or `transfer_case.center_diff` with a `lock_control` stage on `input: "handbrake"` and a curve that falls to 0 at 1; `transfer_case.coupling.close_time` is the time the coupling then takes to close again. The handbrake carries no pointer to the coupling, so there is one way to say it. The checker warns on a `lock_control` that reads `handbrake` in a file with no `brakes.handbrake`. Origin: issue 3.
+
+```json
+"brakes": { "handbrake": { "torque": 1600, "axle": "rear", "lever": { "position": [0.1, 0.0, 0.35] } } },
+"powertrain": { "transfer_case": { "type": "on_demand", "coupling": { "max_torque": 800, "close_time": 0.3 },
+  "center_diff": { "type": "lsd_clutch", "lock_control": { "target": "lock", "stages": [
+    { "input": "handbrake", "combine": "multiply", "curve": [[0, 1], [1, 0]] } ] } } } }
+```
 
 ---
 
@@ -2604,11 +2634,11 @@ Any key prefixed with `x_` is reserved for simulator-specific or proprietary dat
 ```json
 {
   "x_vendor_a": {
-    "node_beam_template": "coupe",
+    "template": "coupe",
     "node_weight": 25
   },
-  "x_game": {
-    "ks_version": "1.16",
+  "x_vendor_b": {
+    "version": "1.16",
     "data_folder": "content/cars/my_car"
   }
 }
@@ -2620,11 +2650,11 @@ Extension keys MAY appear at any level of the hierarchy. Parsers MUST ignore unr
 
 ## 18. Conversion Reference
 
-### 18.1 a game → SVJ
+### 18.1 Y-up, Z-forward sources → SVJ
 
-the game `suspensions.ini` uses a different axis convention:
+Some sources use a Y-up, Z-forward system (X to the right):
 
-| the game Axis          | the game Direction | SVJ Mapping |
+| Source axis      | Direction   | SVJ Mapping |
 |------------------|-------------|-------------|
 | X (lateral)      | Right+      | Y           |
 | Y (vertical)     | Up+         | −Z          |
@@ -2632,22 +2662,12 @@ the game `suspensions.ini` uses a different axis convention:
 
 **Transform:**
 ```
-svj_x =  ac_z
-svj_y =  ac_x
-svj_z = -ac_y
+svj_x =  src_z
+svj_y =  src_x
+svj_z = -src_y
 ```
 
-### 18.2 a node-beam game → SVJ
-
-a node-beam game node-beam uses a Y-up, Z-forward system:
-
-| node-beam Axis | Direction  | SVJ Mapping |
-|------------|-----------|-------------|
-| X          | Right+    | Y           |
-| Y          | Up+       | −Z          |
-| Z          | Forward+  | X           |
-
-**Transform:** Same as the game (§18.1).
+The frame of an SVJ file is declared in `_metadata.coordinate_system` (§2.1); ISO 8855 is the default.
 
 ---
 
@@ -2748,6 +2768,8 @@ This section is **optional**. It provides a standard place to record performance
 
 | Version | Changes                                                                                    |
 |---------|--------------------------------------------------------------------------------------------|
+| 0.115   | **Hand brake** (§12.7, §10.8.1, §10.6.1). Additive. `brakes.handbrake` (`torque` per braked wheel in Nm, `axle` `rear` or `front`, optional `lever.position`); the `lock_control` input `handbrake` (0–1), with which a differential or the centre differential opens on the lever; `transfer_case.coupling.close_time` (s). `tools/drivetrain_check.py` (`svj.drivetrain`) warns on a `lock_control` that reads `handbrake` in a file with no `brakes.handbrake`. Origin: issue 3. |
+| 0.114   | **Speed-sensitive differential lock** (§10.8). Additive. A differential, and `transfer_case.center_diff`, gains the optional `speed_curve` (`curve2d`: `|ω_a − ω_b|` in rad/s → locking torque in Nm), added to `preload + lock · |T_in|`; it gives a viscous coupling its law. `tools/drivetrain_check.py` (`svj.drivetrain`) warns on a curve for `open`, `locked` or `spool` and reports x not increasing or negative, and y negative. Origin: issue 2 (law taken from a game's executable and checked by emulation by the proposer). |
 | 0.113   | **Tyre class and fitting surface** (§11.1, §11.5), for track grip with STJ. Additive. A tyre set gains `tyre_class` (the list is shared with STJ, `schema/tyre-classes.schema.json`) and `reference.surface`: `"STJ-REF"`, the surface written out, or a pointer to a surface of an STJ file; absent means STJ-REF, so no earlier file changes meaning. `tools/tire_model.py` evaluates a tyre on an STJ surface. |
 | 0.112   | **Variants** (§29.5): top-level `variants[]`, named alternatives of the car as edits of the base (`remove`, `replace`, `set`; paths of §29.1). Applying one gives a standalone file with `_metadata.variant`; each applied variant must validate like any file. New `tools/variant_check.py` (`svj.variants`), `Vehicle.variants`, `Vehicle.apply_variant`. The MX-5 template carries two: `turbo_kit` (engine) and `high_front_roll_centre` (geometry). `_metadata.version` gains `0.112` |
 | 0.111   | **Physical consistency of the reference pose, springs, mass, brakes, bushings and aero** (§7.2.3, §7.4, §10.8, §12.6, §13.3, §24.4, §24.5). Decisions, additive; new `tools/reference_check.py` (`svj.referencecheck`, run by both validators). `reference_pose` (`condition`, `load_case`; springs must balance the sprung weight under `static_equilibrium`); the spring law `F = preload + rate (L_ref − L)` with `preload` the force at the reference pose, `free_length` informative and `installed_length` derived; the chassis remainder rule (composite minus the listed bodies is physical, inertia required on every body with mass from this version, `mass_unsprung_per_corner` derived); the hydraulic chain decides the brake bias (`proportioning`, `bias` informative); bushing defaults (axes, absent rate) and a static-sag warning; wheel spin positive forward (hinge +Z to the left) and damper signs; the LSD locking torque `preload + lock · |T_in|`; one description of aero pitch (`cpm_reference`). |
@@ -2773,7 +2795,7 @@ This section is **optional**. It provides a standard place to record performance
 | 0.99    | **Multi-axle vehicles** (§23): `A{n}{L\|R\|C}` station naming with `FL/FR/RL/RR` as aliases; `axles` metadata (position, track, steered, driven, lift); multi-axle steering `steering.additional_axles` (§8.6); multiple wheels per station (`wheel.multiplicity`, `positions`); `suspension_couplings` (equalizer rocker, walking beam, trunnion spring, pneumatic and hydraulic circuits). New `system_type`s `swing_axle`, `parallelogram`, `pendulum_axle`; new spring types `rubber_torsion`, `rubber_block`, `hydropneumatic`, `hydraulic`, `none` with leaf end type/friction and hydropneumatic data; damper types `hydraulic_strut`, `none`; portal axle and pendulum fields on `axle_body`; `torque_rod` and `pivot` link types; `vehicle_info.wheel_formula`/`vehicle_class`; `inter_axle` differentials. `tools/multiaxle_check.py` cross-reference rules. Ten multi-axle skeleton examples. `svj-py` 0.2.0 and viewer v4.0 are multi-axle aware. Schema fixes from the audit: truck tyre `size_code`s, `_` metadata keys in pacejka groups. Existing files remain valid. |
 | 0.98    | **Override files** (§3.4): `*.svj-override.json` — `base` + RFC 7396 JSON Merge Patch `patch`, for DOE variants and partial-disclosure supplier hand-offs, validated with `tools/validate_override.py`. **`validation`** (§20a): vehicle-level correlation status against physical test data. **`benchmarks`** (§20b): array of target/measured/simulated KPI entries. All additions optional — full backward compatibility. |
 | 0.1     | Initial draft. Metadata, chassis, basic suspension topology, powertrain.                   |
-| 0.2     | Entity-based upright/link model. the game conversion logic. Extension prefix `x_`.               |
+| 0.2     | Entity-based upright/link model. Converter logic. Extension prefix `x_`.               |
 | 0.3     | Hybrid file structure (`$ref`). Four-corner suspension. Springs, dampers, ARB, alignment, bump stops. Inertia renamed to ISO convention. Differential added. `outboard_ref` simplified. |
 | 0.3.1   | Steering system (§8). Wheel geometry per corner (§9.8). JSON Schema (§19). Tie rod inboard points close kinematic loop. Patch-level versioning introduced. |
 | 0.3.2   | Sprung mass decomposition (`mass_bodies` in §7.2). Chassis mass can be broken into individually positioned rigid bodies with own CG and inertia. Composite fields unchanged and required for backward compatibility. |
@@ -3404,7 +3426,7 @@ Optional top-level array. Common fields:
 | `frame_a`, `frame_b` | object | | Inline `{position, orientation}` instead of a marker (required for `ground`) |
 | `description` | string | no | |
 
-**Frame convention.** The axis of a joint is the **+Z axis of its frame**; the frame's `orientation` quaternion therefore *is* the hinge, slide or hinge-plane direction (the multibody marker convention). At the reference pose the two frames of a joint **coincide** and their Z axes are parallel.
+**Frame convention.** The axis of a joint is the **+Z axis of its frame**; the frame's `orientation` quaternion therefore *is* the hinge, slide or hinge-plane direction (the usual multibody marker convention). At the reference pose the two frames of a joint **coincide** and their Z axes are parallel.
 
 ### 24.4 `joint`
 
@@ -3547,7 +3569,7 @@ For a pose, a tool computes (`tools/constraints_check.py`, `svj.constraints`, `V
 
 ### 24.9 Mapping to multibody tools
 
-| SVJ | Multibody entity (multibody terms) |
+| SVJ | Multibody entity |
 |---|---|
 | `mass_bodies[]` (`mass`, `inertia`, `position`) | PART with mass, inertia and a centre-of-mass MARKER |
 | `markers`, `chassis.markers`, inline frames | MARKER (position + orientation) |
@@ -3624,7 +3646,7 @@ One entry per wheel station; its `id` keeps the names of §23.1 (`FL`, `A2R`, �
 `spring` and `damper` (§24.5) are between two frames. Each has a **`kind`**: `linear` (default; along the line between the frames) or `torsional` (about their shared +Z axis: a torsion bar, an anti-roll bar half, a twist beam, a rotary damper), and a **`reference`**:
 
 - `element` (default): rates and curves are those of the element itself (N/m, N, N·s/m, or N·m/rad …).
-- `wheel`: rates and curves are quoted **at the wheel**, per metre of wheel travel, and the element stands for a vertical wheel-level spring or damper. Its two frames are nominal (the chassis above the wheel centre, the carrier at it). Most published data is of this form (a game, manufacturer sheets); a converter with no suspension geometry says `wheel`.
+- `wheel`: rates and curves are quoted **at the wheel**, per metre of wheel travel, and the element stands for a vertical wheel-level spring or damper. Its two frames are nominal (the chassis above the wheel centre, the carrier at it). Most published data is of this form (game data, manufacturer sheets); a converter with no suspension geometry says `wheel`.
 
 A wheel rate becomes an element rate through the **motion ratio** MR (element length change per unit of wheel travel): `rate_element = rate_wheel / MR²`; a force `F_wheel = F_element · MR` and a speed `v_element = v_wheel · MR`, so a wheel-referenced curve point `(v, F)` becomes `(v · MR, F / MR)`. The migration (§25.8) uses a given `motion_ratio`, otherwise estimates one from the geometry (the mount's first-order velocity along the element, divided by the vertical velocity of the wheel centre), and flags the result.
 

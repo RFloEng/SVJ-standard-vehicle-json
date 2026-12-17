@@ -201,7 +201,7 @@ Notes on the sketch:
 
 ## 6. Open questions / needs more research
 
-- **Reactive vs non-reactive bogies**: quantifying torque-induced load transfer needs either explicit torque-rod geometry (already expressible) or a simplified `torque_reaction_coefficient` for low-fidelity consumers (the game-style Tier 2 idea). Decide whether a Tier-2 scalar is worth it.
+- **Reactive vs non-reactive bogies**: quantifying torque-induced load transfer needs either explicit torque-rod geometry (already expressible) or a simplified `torque_reaction_coefficient` for low-fidelity consumers (the Tier 2 idea). Decide whether a Tier-2 scalar is worth it.
 - **Leaf spring modelling depth**: SVJ's `leaf` is a rate + curve today. Bogies make inter-leaf friction/hysteresis matter; a `hysteresis` or `interleaf_friction` field may be needed. Probably Tier 3 only.
 - **Hydraulic group topology**: 3-point vs 4-point support is well defined, but real modular trailers let operators re-plumb groups — static file vs configuration; lean towards one file = one configuration (overrides §3.4 can express alternatives).
 - **Vehicle combinations** (tractor/trailer/dolly/ADT) are a separate addendum — flagged, not solved.

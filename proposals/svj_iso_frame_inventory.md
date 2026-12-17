@@ -82,19 +82,19 @@ Source files that mention the frame or a sign flip, out of all source files in t
 
 | Converter | Files that mention it |
 |---|---|
-| game converter | 21 of 80 |
-| game converter | 19 of 57 |
-| game converter | 22 of 62 |
-| game converter | 16 of 49 |
-| game converter | 11 of 28 |
-| game converter | 8 of 23 |
-| game converter | 7 of 36 |
-| game converter | 5 of 8 |
+| game converter 1 | 21 of 80 |
+| game converter 2 | 19 of 57 |
+| game converter 3 | 22 of 62 |
+| game converter 4 | 16 of 49 |
+| game converter 5 | 11 of 28 |
+| game converter 6 | 8 of 23 |
+| game converter 7 (SVJ to game) | 7 of 36 |
+| game converter 8 | 5 of 8 |
 | svj_analyze | 1 of 1 |
-| game converter | 59 of 925 |
-| further game converters | none found (not all have source files in the folder) |
+| simulator converter | 59 of 925 |
+| three further converters | none found (not all have source files in the folder) |
 
-Most converters do their axis flips in a few helpers, so the real work is smaller than the counts suggest, but each needs reading. Converters from ISO sources (Chrono, a node-beam game, OpenDRIVE-based data) get *simpler*: the rotation disappears.
+Most converters do their axis flips in a few helpers, so the real work is smaller than the counts suggest, but each needs reading. Converters from ISO sources (Chrono, OpenDRIVE-based data, some simulators) get *simpler*: the rotation disappears.
 
 ## 6. Not covered by this scan
 

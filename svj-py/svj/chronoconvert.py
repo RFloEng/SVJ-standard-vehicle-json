@@ -783,7 +783,7 @@ def chrono_to_svj(vehicle_file, data_root=None, tire_file=None, engine_file=None
 # ---- tyres ---------------------------------------------------------------------------------------------------------
 
 def parse_tir(text):
-    """multibody/TYDEX .tir file -> {SECTION: {NAME: value}} (numbers become floats, quoted strings stay strings)."""
+    """TYDEX .tir file -> {SECTION: {NAME: value}} (numbers become floats, quoted strings stay strings)."""
     out, sec = {}, None
     for raw in text.splitlines():
         line = raw.split("$")[0].strip()
@@ -1089,7 +1089,7 @@ def _spring_constraints(cid, e, shift, rep, a, b):
         pts += [[r6(hi + d), r6(-f)] for d, f in DEFAULT_STOP_CURVE if d > 0]
         out.append(dict(base, id="stop_" + cid, spring_type="rubber", rate_curve=pts, free_length=r6((lo + hi) / 2)))
         rep.add("converted", "suspension", "TSDA Minimum/Maximum Length stops -> a separate spring with the force curve of Chrono's default "
-                                           "bump/rebound stop table (multibody tools example, as hard-coded in ChForceFunctors.cpp)")
+                                           "bump/rebound stop table (example values as hard-coded in ChForceFunctors.cpp)")
     return out
 
 

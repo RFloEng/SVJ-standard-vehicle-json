@@ -6,13 +6,13 @@
 
 **A Rosetta Stone for vehicle simulation.**
 
-Every simulator speaks its own language. a game has `suspensions.ini` and `tyres.ini`. a node-beam game uses node-beam node-beam meshes. multibody tools wants `.adm` templates with bushing matrices. a vehicle-dynamics package needs its own parameter files. a game simulator has yet another format. Unity and Unreal don't even model suspension geometry — they just want a spring rate and a wheel radius.
+Every simulator speaks its own language. Games read their own text files. Node-beam simulators want meshes. Multibody tools want templates with bushing matrices. Vehicle-dynamics packages need their own parameter files. Every other simulator has yet another format. Unity and Unreal don't even model suspension geometry — they just want a spring rate and a wheel radius.
 
 If you've ever tried to move a car between any two of these, you know the pain. There's no common ground. You end up writing one-off scripts, guessing at unit conversions, and losing data at every step.
 
 SVJ fixes this. It's a single, human-readable JSON format that can describe a complete vehicle — from a 1077 kg Mazda MX-5 with its double-wishbone front suspension and asymmetric LSD, down to the individual bushing stiffness at each pickup point and the Pacejka coefficients on each tire. Every simulator gets what it needs from the same file. What it can't use, it ignores.
 
-The idea is simple: define the car once, in engineering terms, with real physics. Then let converters translate that into whatever each target needs. A converter to a game picks the 40 fields it understands. multibody tools reads 90% natively. UE5 Chaos gets the 15% it can handle. The data is always there — the converter decides the fidelity.
+The idea is simple: define the car once, in engineering terms, with real physics. Then let converters translate that into whatever each target needs. A converter to a game picks the 40 fields it understands. A multibody tool reads 90% natively. UE5 Chaos gets the 15% it can handle. The data is always there — the converter decides the fidelity.
 
 SVJ is not a simulator. It's not a physics engine. It's a vocabulary — a way to write down what a car is, so that any tool can read it.
 
@@ -125,7 +125,7 @@ All additive: older files stay schema-valid (the zero-length strut is a warning,
 
 ## v0.99.3 — Differential Control
 
-Auditing the a game → SVJ converter against 1,398 the game cars showed two AWD driveline features SVJ could not express. Both are additive and optional; every earlier file still validates.
+Auditing a game → SVJ converter against 1,398 cars showed two AWD driveline features SVJ could not express. Both are additive and optional; every earlier file still validates.
 
 - **`lock_control`** — a differential lock that is *modulated* by the driving state instead of being constant. A chain of stages, each reading an input (`gear`, `brake`, `throttle`, `speed`, `rear_speed_ratio`, `oversteer_factor`, `slip_angle_front/rear`), mapping it through a curve and combining it with `multiply` or `add`, with an optional filter time constant and clamps. Allowed on any differential and on `transfer_case.center_diff`; an array of chains gives separate power and coast control.
 - **`transfer_case.coupling`** — a torque-limited centre coupling for on-demand AWD (`max_torque`, `ramp_torque`, `mechanism`).

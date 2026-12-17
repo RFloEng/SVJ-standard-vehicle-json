@@ -8,7 +8,7 @@
 
 ## 1. What is lost today
 
-SVJ describes a vehicle in one configuration (§1) with poses (§24.7) as static snapshots. Nothing in the standard holds **what a simulator or a test produced over time**: speed, steering, slip angles, tyre forces, damper velocities, temperatures, wheel loads, joint coordinates, driver inputs. A converter that reads an a game or a node-beam game session, or a test-rig log, has no place to put it, and the correlation fields (`validation`, `benchmarks`) can only carry summary numbers.
+SVJ describes a vehicle in one configuration (§1) with poses (§24.7) as static snapshots. Nothing in the standard holds **what a simulator or a test produced over time**: speed, steering, slip angles, tyre forces, damper velocities, temperatures, wheel loads, joint coordinates, driver inputs. A converter that reads a game or simulator session, or a test-rig log, has no place to put it, and the correlation fields (`validation`, `benchmarks`) can only carry summary numbers.
 
 Uses that are blocked by the gap:
 
@@ -31,7 +31,7 @@ Uses that are blocked by the gap:
 | Option | For | Against | Verdict |
 |---|---|---|---|
 | **A. JSON arrays inside the SVJ file** | One file | Text arrays are huge and slow; mixes a vehicle description with data that changes every run | No |
-| **B. OpenUSD time samples** | Typed, binary, time-sampled attributes; one stage can hold poses, forces and meshes together; native to a simulation platform and Isaac-style simulators | Built for scene animation, not 1 kHz scalar channels; no telemetry schema, so it would be an SVJ-only convention; analysis tools (MoTeC, numerical software, Python data stacks) do not read it; large dependency | Only as an **export for replay** |
+| **B. OpenUSD time samples** | Typed, binary, time-sampled attributes; one stage can hold poses, forces and meshes together; native to USD-based simulation platforms | Built for scene animation, not 1 kHz scalar channels; no telemetry schema, so it would be an SVJ-only convention; analysis tools (MoTeC, numerical software, Python data stacks) do not read it; large dependency | Only as an **export for replay** |
 | **C. ASAM MDF4** (`.mf4`) | The industry standard for recorded automotive data; ASAM lists version 4.3.0 (Sep 2025) ([ASAM](https://asam.net/standards/detail/mdf/)); channel groups, units, conversions, compression; open Python reader `asammdf` ([docs](https://asammdf.readthedocs.io/)) | Complex binary format, no 3D or vehicle semantics, channel naming is free (SVJ would still need a naming rule) | **Good data container**, selectable |
 | **D. CSV** | Universal, every tool writes it | Untyped, no units in the file, large | Allowed as the simplest container |
 | **E. Columnar binary** (for example Parquet) | Compact, typed, fast, wide tool support | Needs a library to read | Allowed |
@@ -86,7 +86,7 @@ An optional `tools/run2usd.py` could write the **kinematic part** of a run as a 
 - it would add a heavy dependency to read a table;
 - a USD telemetry schema would be an SVJ-only convention anyway, so it would buy no interoperability.
 
-If a simulator ecosystem already produces USD recordings (an a simulation platform replay, say), the **import** direction is worth a converter.
+If a simulator ecosystem already produces USD recordings (a replay from such a platform, say), the **import** direction is worth a converter.
 
 ## 7. Risks and open questions
 
@@ -96,7 +96,7 @@ If a simulator ecosystem already produces USD recordings (an a simulation platfo
 - **Size limits of `inline`.** Cap it (for example 10 000 samples) so descriptors stay human-readable.
 - **MDF4 mapping.** Whether to define how SVJ paths are stored in MDF channel names or comments; needs a short note with someone who uses MDF tools daily.
 - **Privacy and licensing of recordings.** Recordings from commercial simulators may carry licence restrictions; `source` should allow a `licence` note.
-- **Which simulators write what today** (a game shared memory and replays, a node-beam game logs, a game, a game simulator, test-rig exports): this decides the first converters and the core channel list; it is not established in this proposal.
+- **Which simulators write what today** (game telemetry and replays, simulator logs, test-rig exports): this decides the first converters and the core channel list; it is not established in this proposal.
 
 ## 8. Plan
 

@@ -2560,7 +2560,7 @@
   "tires": {
     "sets": {
       "front_205_45r17": {
-        "description": "High-performance summer 205/45R17 — Pacejka MF5.2 fitted from user the game model (front)",
+        "description": "High-performance summer 205/45R17 — Pacejka MF5.2 fitted from a user-supplied tyre model (front)",
         "size_code": "205/45R17",
         "source": "fitted",
         "dimensions": {
@@ -2608,7 +2608,7 @@
         "pacejka": {
           "model": "MF52",
           "reference_load_N": 2737.0,
-          "_source": "virtual_bench (the game forward model → MF fit)",
+          "_source": "virtual_bench (forward model → MF fit)",
           "_source_params": {
             "name": "AC_front_1",
             "axle": "front_1",
@@ -2707,7 +2707,7 @@
             "qHz2": 0.003,
             "qHz3": 0.105,
             "qHz4": -0.048,
-            "_note": "Estimated; not from the game fit."
+            "_note": "Estimated; not from the fit."
           }
         },
         "relaxation": {
@@ -2817,11 +2817,11 @@
             "type": "mftyre",
             "version": "MF6.2",
             "file": "./tires/front_205_45r17.tir",
-            "description": "Pacejka MF 6.2 .tir file — for use with tyre-model tools or MF-Tool",
+            "description": "Pacejka MF 6.2 .tir file — for use with tyre-model tools",
             "_note": "Reference placeholder — file not included in this template"
           }
         ],
-        "_note": "Dimensions/construction: 205/45R17 real-world spec. Pacejka MF5.2 + thermal + physical: user-owned data fitted from the game tyres.ini virtual bench.",
+        "_note": "Dimensions/construction: 205/45R17 real-world spec. Pacejka MF5.2 + thermal + physical: user-owned data fitted on a virtual bench.",
         "relaxation_length_m": 0.07137,
         "rolling_resistance": {
           "k0": 12.0,
@@ -2838,10 +2838,10 @@
           "d_gain": 0.0045,
           "flex_gain": 0.4
         },
-        "_source_detail": "user_fit — fitted by the owner from a game tyre data"
+        "_source_detail": "user_fit — fitted by the owner from tyre data"
       },
       "rear_205_45r17": {
-        "description": "High-performance summer 205/45R17 — Pacejka MF5.2 fitted from user the game model (rear)",
+        "description": "High-performance summer 205/45R17 — Pacejka MF5.2 fitted from a user-supplied tyre model (rear)",
         "size_code": "205/45R17",
         "source": "fitted",
         "dimensions": {
@@ -2889,7 +2889,7 @@
         "pacejka": {
           "model": "MF52",
           "reference_load_N": 2737.0,
-          "_source": "virtual_bench (the game forward model → MF fit)",
+          "_source": "virtual_bench (forward model → MF fit)",
           "_source_params": {
             "name": "AC_rear_1",
             "axle": "rear_1",
@@ -2988,7 +2988,7 @@
             "qHz2": 0.003,
             "qHz3": 0.105,
             "qHz4": -0.048,
-            "_note": "Estimated; not from the game fit."
+            "_note": "Estimated; not from the fit."
           }
         },
         "relaxation": {
@@ -3098,11 +3098,11 @@
             "type": "mftyre",
             "version": "MF6.2",
             "file": "./tires/rear_205_45r17.tir",
-            "description": "Pacejka MF 6.2 .tir file — for use with tyre-model tools or MF-Tool",
+            "description": "Pacejka MF 6.2 .tir file — for use with tyre-model tools",
             "_note": "Reference placeholder — file not included in this template"
           }
         ],
-        "_note": "Dimensions/construction: 205/45R17 real-world spec. Pacejka MF5.2 + thermal + physical: user-owned data fitted from the game tyres.ini virtual bench.",
+        "_note": "Dimensions/construction: 205/45R17 real-world spec. Pacejka MF5.2 + thermal + physical: user-owned data fitted on a virtual bench.",
         "relaxation_length_m": 0.07137,
         "rolling_resistance": {
           "k0": 12.0,
@@ -3119,7 +3119,7 @@
           "d_gain": 0.0045,
           "flex_gain": 0.4
         },
-        "_source_detail": "user_fit — fitted by the owner from a game tyre data"
+        "_source_detail": "user_fit — fitted by the owner from tyre data"
       }
     }
   },

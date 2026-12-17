@@ -3121,7 +3121,7 @@
   "tires": {
     "sets": {
       "tire": {
-        "description": "Magic Formula Tire from multibody tools TIR file (Chrono Pac02Tire)",
+        "description": "Magic Formula Tire from a TIR file (Chrono Pac02Tire)",
         "source": "estimated",
         "dimensions": {
           "overall_diameter": 0.9398,

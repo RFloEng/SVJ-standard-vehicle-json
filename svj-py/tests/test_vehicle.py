@@ -370,6 +370,46 @@ class TestDifferentialControl:
         _, warnings = check(doc)
         assert any("no lock to modulate" in w for w in warnings)
 
+    def test_handbrake(self):
+        from svj.drivetrain import check
+        doc = _diff_control_doc()
+        cd = doc["powertrain"]["transfer_case"]["center_diff"]
+        cd["lock_control"]["stages"].append({"input": "handbrake", "combine": "multiply", "curve": [[0, 1], [1, 0]]})
+        doc["powertrain"]["transfer_case"]["coupling"]["close_time"] = 0.3
+        _, warnings = check(doc)
+        assert any("center_diff" in w and "handbrake" in w for w in warnings)
+        doc["brakes"] = {"handbrake": {"torque": 1600, "axle": "rear", "lever": {"position": [0.1, 0.0, 0.35]}}}
+        assert check(doc) == ([], [])
+        assert validate(doc, schema_path=SCHEMA) == []
+        doc["brakes"]["handbrake"]["axle"] = "left"
+        doc["brakes"]["handbrake"]["torque"] = 0
+        doc["powertrain"]["transfer_case"]["coupling"]["close_time"] = -1
+        assert len(validate(doc, schema_path=SCHEMA)) >= 3
+        doc["brakes"]["handbrake"] = {"axle": "rear"}                    # torque is required
+        assert validate(doc, schema_path=SCHEMA)
+
+    def test_speed_curve(self):
+        from svj.drivetrain import check
+        doc = _diff_control_doc()
+        rear = next(d for d in doc["powertrain"]["differentials"] if d["id"] == "diff_rear")
+        rear["type"] = "lsd_viscous"
+        rear["speed_curve"] = [[0, 0], [1, 125], [5, 241], [20, 248]]
+        assert check(doc) == ([], [])
+        assert validate(doc, schema_path=SCHEMA) == []
+        doc["powertrain"]["transfer_case"]["center_diff"]["speed_curve"] = [[0, 0], [2, 10], [1, 20]]
+        errors, _ = check(doc)
+        assert any("center_diff.speed_curve" in e and "strictly increasing" in e for e in errors)
+        rear["speed_curve"] = [[-1, 0], [1, -5]]
+        errors, _ = check(doc)
+        assert any("cannot be negative" in e and "x is" in e for e in errors)
+        assert any("y is" in e for e in errors)
+        rear["speed_curve"] = [[0, 0], [1, 5]]
+        rear["type"] = "open"
+        _, warnings = check(doc)
+        assert any("diff_rear" in w and "speed_curve" in w for w in warnings)
+        rear["speed_curve"] = [[0, 0]]                      # one point: the schema wants two
+        assert validate(doc, schema_path=SCHEMA)
+
     def test_coupling_rules(self):
         from svj.drivetrain import check
         doc = _diff_control_doc()

@@ -1,8 +1,8 @@
-# Insights from a vendor "a real-time vehicle model" White Paper — Applicability to SVJ
+# Insights from a Real-Time Vehicle Model White Paper — Applicability to SVJ
 
 ## Document Information
 - **Date:** 2026-09-16
-- **Source:** a vendor white paper, "The Central Role of Real-Time Vehicle Models in Digital Engineering" (a real-time vehicle model)
+- **Source:** a vendor white paper on real-time vehicle models in digital engineering
 - **Target Specification:** SVJ v0.97 → v0.98
 - **Proposal Type:** Review + 3 schema-extension proposals (backward compatible)
 - **Status:** Implemented in v0.98 (spec, schema, tools, examples)
@@ -11,7 +11,7 @@
 
 ## 1. Context
 
-The source document is a marketing white paper for a real-time vehicle model, a commercial **real-time simulation environment** (a running tool: solvers, HiL, cloud campaigns, optimization studios). SVJ is a different kind of thing — a **static data interchange format** for describing a vehicle. Most of the white paper's claimed strengths (solver speed, cloud scaling, driving-simulator integration, DOE campaign orchestration) are tooling/workflow concerns that sit *outside* a file format and don't map onto SVJ at all. No attempt is made here to import those.
+The source document is a marketing white paper for a commercial **real-time simulation environment** (a running tool: solvers, HiL, cloud campaigns, optimization studios). SVJ is a different kind of thing — a **static data interchange format** for describing a vehicle. Most of the white paper's claimed strengths (solver speed, cloud scaling, driving-simulator integration, DOE campaign orchestration) are tooling/workflow concerns that sit *outside* a file format and don't map onto SVJ at all. No attempt is made here to import those.
 
 That said, three of the white paper's five "strengths" describe *data-modeling* problems that SVJ, as a format, legitimately has a stake in — because they're about what has to be encoded in the exchanged file for the workflow to work, not about the solver. Those are the actionable items below.
 

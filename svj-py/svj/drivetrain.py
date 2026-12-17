@@ -62,6 +62,31 @@ def _check_lock_control(where, diff, errors, warnings):
                 errors.append(f"{sp}: min ({lo}) is greater than max ({hi})")
 
 
+def _check_speed_curve(where, diff, errors, warnings):
+    curve = diff.get("speed_curve")
+    if not isinstance(curve, list):
+        return
+    if diff.get("type") in NO_LOCK_TYPES:
+        warnings.append(f"{where}.speed_curve: differential type '{diff['type']}' has no lock to add a torque to")
+    pts = [p for p in curve if isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) for v in p)]
+    xs = [p[0] for p in pts]
+    if any(b <= a for a, b in zip(xs, xs[1:])):
+        errors.append(f"{where}.speed_curve: x values must be strictly increasing")
+    if any(x < 0 for x in xs):
+        errors.append(f"{where}.speed_curve: x is a speed difference and cannot be negative")
+    if any(p[1] < 0 for p in pts):
+        errors.append(f"{where}.speed_curve: y is a locking torque and cannot be negative")
+
+
+def _has_handbrake(doc):
+    return isinstance((doc.get("brakes") or {}).get("handbrake"), dict)
+
+
+def _reads_handbrake(diff):
+    return any(isinstance(st, dict) and st.get("input") == "handbrake"
+               for c in _chains(diff.get("lock_control")) for st in (c.get("stages") or []))
+
+
 def check(doc):
     errors, warnings = [], []
     pt = doc.get("powertrain")
@@ -70,12 +95,20 @@ def check(doc):
 
     for i, d in enumerate(pt.get("differentials") or []):
         if isinstance(d, dict):
-            _check_lock_control(f"powertrain.differentials[{i}] '{d.get('id', '?')}'", d, errors, warnings)
+            where = f"powertrain.differentials[{i}] '{d.get('id', '?')}'"
+            _check_lock_control(where, d, errors, warnings)
+            _check_speed_curve(where, d, errors, warnings)
+            if _reads_handbrake(d) and not _has_handbrake(doc):
+                warnings.append(f"{where}.lock_control: reads 'handbrake' but brakes.handbrake is not declared")
 
     tc = pt.get("transfer_case")
     if isinstance(tc, dict):
         if isinstance(tc.get("center_diff"), dict):
             _check_lock_control("powertrain.transfer_case.center_diff", tc["center_diff"], errors, warnings)
+            _check_speed_curve("powertrain.transfer_case.center_diff", tc["center_diff"], errors, warnings)
+            if _reads_handbrake(tc["center_diff"]) and not _has_handbrake(doc):
+                warnings.append("powertrain.transfer_case.center_diff.lock_control: reads 'handbrake' "
+                                "but brakes.handbrake is not declared")
 
         cp = tc.get("coupling")
         if isinstance(cp, dict):

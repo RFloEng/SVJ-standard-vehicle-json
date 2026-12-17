@@ -44,7 +44,7 @@ What remains: **geometry, materials, colours, textures, instancing, levels of de
 | Reader effort | Small; JSON plus a binary buffer | Large: a reader needs the composition engine |
 | Web viewer | Native in three.js, Babylon and others | Immature: three.js's loader is limited ([forum](https://discourse.threejs.org/t/usdz-loader-for-three-js/35357)); WebAssembly builds are experimental |
 | Tool dependency for SVJ tools | None | Optional large library |
-| Where it is strong | Web, mobile, game engines, converters | Configurators and visualisation pipelines (for example a simulation platform, Apple AR), large layered scenes |
+| Where it is strong | Web, mobile, game engines, converters | Configurators and visualisation pipelines (for example simulation platforms, Apple AR), large layered scenes |
 
 ## 4. Advantages and disadvantages, under the rule
 

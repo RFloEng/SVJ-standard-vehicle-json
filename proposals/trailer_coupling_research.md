@@ -28,13 +28,13 @@
 - Actions connect and disconnect trailers at runtime (`ConnectTrailerAction`, `DisconnectTrailerAction`).
 - **Takeaway:** a joint is a point on each unit, and the combination is formed by pairing those points. Scenario tools need only x and z; SVJ should carry a full 3D position.
 
-### 2.2 a node-beam game node-beam — couplers
+### 2.2 A node-beam game simulator — couplers
 - The towing node has `couplerTag` (e.g. `"tow_hitch"`, `"fifthwheel_v2"`); the trailer node has a matching `tag`.
 - `couplerStrength` (N) is the break force, and the lower of the two sides applies. Also `couplerRadius` (m, auto-attach capture distance), `couplerLock`, `couplerWeld` and `breakGroup`.
 - `importElectrics` / `importInputs` pass signals such as lights and brakes across the joint.
 - **Takeaway:** compatibility is a string tag, and strength is a number on each side. That maps cleanly onto the UN R55 class/size plus the D value.
 
-### 2.3 a truck simulator (vendor)
+### 2.3 A truck simulator
 - Each trailer's front hitch point is located in the trailer sprung-mass frame (`H_H_FRONT` height). Global hitch coordinates are output per unit (`Xo_HF_i`, …).
 - It has hitch types (ball/pintle/generic, fifth wheel), dolly screens and multi-unit combinations. Hitch compliance, lash and friction are properties of the joint.
 - **Takeaway:** the joint has its own parameter set (stiffness, lash, friction, limits), separate from either vehicle. That supports a joint object in a combination file.
@@ -98,8 +98,8 @@ Common dimensions:
 
 1. **Unit files stay self-contained.** A tractor file declares its fifth wheel and a semi-trailer file declares its king-pin, each in its own frame (origin = own `A1`, SAE J670). Neither file names the other.
 2. **The combination is a separate file** (`*.svj-combination.json`), like override files (§3.4). It lists units by `$ref` and joins their coupling points.
-3. **The joint's freedoms and compliance live on the combination's connection**, because a a truck simulator-style joint belongs to the pair, not to one side. Each side can still declare its own limits, and the tighter one wins.
-4. **Compatibility is checkable:** the type pair plus the size must match, the way a node-beam game's `couplerTag`/`tag` works.
+3. **The joint's freedoms and compliance live on the combination's connection**, because a truck-simulator-style joint belongs to the pair, not to one side. Each side can still declare its own limits, and the tighter one wins.
+4. **Compatibility is checkable:** the type pair plus the size must match, the way a coupler tag works in a node-beam simulator.
 5. **Ratings follow UN R55** (D, Dc, V, S, U), converted to SI. A validator can compute the demanded D from unit masses and compare it with the rated D.
 6. **Nothing breaks:** all fields are optional and additive, following the §23 pattern.
 
@@ -272,10 +272,10 @@ Example files to add with the addendum:
 
 ## 9. Open Questions
 
-1. **Version:** ship as v0.99.2 (vehicle-side `coupling_points` only) and v1.1 (combination file)? Vehicle-side points are cheap and immediately useful for OpenSCENARIO and a node-beam game export.
+1. **Version:** ship as v0.99.2 (vehicle-side `coupling_points` only) and v1.1 (combination file)? Vehicle-side points are cheap and immediately useful for OpenSCENARIO and game export.
 2. **Rating units:** R55 uses kN and t. SVJ rule is SI, so store N and kg, and let tools print kN/t.
 3. **Operating state** (§23.8 bullet 2: lift axles raised, slide position) could share the combination `state` pattern, or use a per-vehicle `state` block.
-4. **Electrical and pneumatic interfaces** (ISO 7638 ABS/EBS, ISO 12098 lighting, palm couplings) are not dynamics. Suggest `x_` or a later `interfaces` array, mirroring a node-beam game `importElectrics`.
+4. **Electrical and pneumatic interfaces** (ISO 7638 ABS/EBS, ISO 12098 lighting, palm couplings) are not dynamics. Suggest `x_` or a later `interfaces` array, mirroring a node-beam simulator's electrics import.
 
 ---
 
@@ -286,7 +286,5 @@ Example files to add with the addendum:
 - [D-value (transport), Wikipedia](https://en.wikipedia.org/wiki/D-value_(transport))
 - [VBG — UNECE Regulation 55, what does it say?](https://blog.vbg.eu/en/unece-regulation-55)
 - ASAM OpenSCENARIO XML 1.3 model documentation — `TrailerHitch`, `TrailerCoupler`, trailer actions
-- a node-beam game documentation — node-beam couplers (`couplerTag`, `tag`, `couplerStrength`, `couplerRadius`, `couplerLock`, `couplerWeld`)
-- (vendor release notes)
 - ISO catalogue entries: ISO 1726-1/-2/-3, ISO 3842, ISO 4086, ISO 337, ISO 8755, ISO 1102, ISO 8718, ISO 1103
 - [Wikipedia — Fifth-wheel coupling](https://en.wikipedia.org/wiki/Fifth-wheel_coupling)

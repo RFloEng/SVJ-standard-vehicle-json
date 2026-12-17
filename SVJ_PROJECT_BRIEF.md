@@ -65,7 +65,7 @@ New in v0.97 (all optional, fully backward-compatible):
 
 ## v0.98 — Validation, Benchmarks & Override Files
 
-New in v0.98 (all optional, fully backward-compatible; prompted by a review of a vendor's a real-time vehicle model white paper — see `proposals/realtime_vehicle_model_whitepaper_insights.md`):
+New in v0.98 (all optional, fully backward-compatible; prompted by a review of a real-time vehicle model white paper — see `proposals/realtime_vehicle_model_whitepaper_insights.md`):
 
 - **`validation`** — vehicle-level correlation status against physical test data (`status`, `method`, `test_reference`, `correlated_channels`, `correlation_quality`, `date`, `notes`)
 - **`benchmarks`** — array of KPI entries (`id`, `value`, `unit`, `type: target|measured|simulated`, `source`)
@@ -100,7 +100,7 @@ Spec §23, all optional and backward-compatible:
 - `placement`: `rigid` (default) or `link_between_points` (+ `mesh_axis`, `from_point`, `scale_to_length`) for parts defined by hardpoints
 - Canonical part-name vocabulary with aliases; id-match rule extended from uprights to every carrier
 - `tools/integrity_check.py` rewritten; `examples/skeleton_visual_binding_dw_corner.svj.json` added
-- Follow-up not done here: the game → SVJ converter's `map_game_nodes_to_svj` still emits only chassis + four uprights
+- Follow-up not done here: a game → SVJ converter's node mapping still emits only chassis + four uprights
 
 ---
 
@@ -150,7 +150,7 @@ Spec §23, all optional and backward-compatible:
 
 ### Immediate (before v1.0 tag)
 - Parser development (`svj-py`) — separate project, uses spec + schema + examples as inputs
-- Converter: a game ↔ SVJ — separate repo (not in this spec repo)
+- Converters: game and simulator formats ↔ SVJ — separate repos (not in this spec repo)
 - Any ambiguities found during parser development become spec patches
 
 ### Future (v1.x)
@@ -158,8 +158,7 @@ Spec §23, all optional and backward-compatible:
 - STEP visual binding (`proposals/svj_step_visual_binding_proposal.md`) — feasibility study only, nothing implemented
 - Known data issues: `examples/formula_f1_2025_aero.svj.json` breaks SAE conventions (CG.x/Z positive, left wheels at +Y, rear axle at -2.8 vs wheelbase 3.6); Mazda template mass_bodies + unsprung (1145 kg) ≠ mass_total (1077 kg)
 - Real-vehicle multi-axle examples — ✅ MAN TGS 8x4 twin-steer, ✅ MAN TGS 8x4-4 tridem, ✅ Oshkosh HEMTT A4 (spreads measured from drawing), ✅ Tatra T815-7N0R99 8x8 (swing axles) (shortlist: `proposals/multi_axle_real_vehicle_examples_research.md`)
-- a node-beam game converter
-- a game simulator converter
+- Further converters
 
 ## Design Decisions — Do Not Change
 
