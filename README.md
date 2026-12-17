@@ -50,7 +50,13 @@ Everything is optional. A file with just metadata and suspension is valid — us
 
 ---
 
-## v0.102 — Collision proxies *(new)*
+## v0.103 – v0.115 — see the CHANGELOG
+
+Everything after v0.102 is in [`CHANGELOG.md`](CHANGELOG.md) and the spec; headlines: adjustments and setups (v0.103), tyre evaluation (v0.104), OpenUSD assets (v0.105–0.106), engine declaration for sound (v0.107), part-load torque, shift points and torque converter (v0.108), **ISO 8855 axes** (v0.109), steering wheel and steering boxes (v0.110), **physical consistency of the reference pose, springs, mass, brakes and aero** (v0.111), variants (v0.112), tyre class and fitting surface (v0.113), speed-sensitive differential lock (v0.114), hand brake (v0.115). The current schema version is **0.115**; `tools/upgrade.py` brings an older file up to date.
+
+---
+
+## v0.102 — Collision proxies
 
 A body or the chassis can carry **`collision[]`**: a few `sphere` / `box` / `cylinder` proxies in vehicle coordinates, with an optional `margin`. They answer "does the lid hit the cab in this pose?" without the visual mesh: pairs of bodies that can move relative to each other (not welded together, not joined directly by a hinge, not listed in `collision_ignore`) are compared in the reference pose and in every pose, and the validator warns about overlaps. `python tools/collision_check.py file.svj.json` lists the closest pairs per pose; `Vehicle.clashes(pose)` does the same from Python; an assembled combination carries its units' proxies with qualified ids. Details: [`spec/SVJ_Spec.md` §28](spec/SVJ_Spec.md).
 
@@ -361,6 +367,18 @@ python tools/multibody_check.py --joints examples/bmw_e30_325i_semi_trailing.svj
 | `tools/migrate_suspension.py` | Converts the deprecated corner-based `suspension` to the unified model (spec §25.8): bodies, joints, elements, `wheel_stations[]`, `anti_roll_bars[]`; `estimate_motion_ratio()`. |
 | `tools/suspension_view.py` | Expands an authored suspension (corners, uprights, links, hardpoints) into bodies and `joint` constraints with coincident frames, reusing existing `body_ref` bodies and noting what the data does not say (unknown joint types, massless parts). `--json` prints the expansion. A transition tool toward the unified suspension model. |
 | `tools/drivetrain_check.py` | Differential-control rules (spec §10.6.1, §10.8.1): `lock_control` curves/targets/limits and `transfer_case.coupling`. Run automatically by `validate.py`; also usable standalone. |
+| `tools/engine_check.py` | Engine declaration (spec §10.3.2, §14.2): firing pattern, aspiration, limiter, descriptors against the torque curve; `sound_sources()` lists what a game should simulate. Run automatically by `validate.py`. |
+| `tools/powertrain_check.py` | Part-load torque, shift points and torque converter (spec §10.3.6, §10.4.1, §10.5.2): evaluators `engine_torque`, `converter`, `shift_points_at` and the consistency checks. Run automatically by `validate.py`. |
+| `tools/reference_check.py` | Physical consistency of the reference pose, springs, mass and inertia, brakes, bushings and aero (spec §7.4, §12.6, §13.3, §24.4, §24.5). Run automatically by `validate.py`. |
+| `tools/steering_check.py` | Steering consistency (spec §8.7): ratios, steering wheel placement, the steering joint and coupling against `rack_travel` and `overall_ratio`. Run automatically by `validate.py`. |
+| `tools/setup_check.py` | Adjustments and setups (spec §29): ranges and allowed values, `apply_setup`. Run automatically by `validate.py`. |
+| `tools/variant_check.py` | Variants (spec §29.5): checks `variants[]` and applies one to give a standalone file (`--apply ID`). Run automatically by `validate.py`. |
+| `tools/convert_frame.py` | Converts a file between SAE J670 and ISO 8855 (spec §2.1), detects the frame a file is written in, and checks it against the declared one. |
+| `tools/tire_model.py` | Magic Formula evaluator for a tyre set (spec §11.13): Fx, Fy, Mz, My for a load, slip, camber and pressure; `--surface` evaluates on an STJ surface. |
+| `tools/chrono_convert.py` | SVJ <-> Project Chrono::Vehicle JSON converter (spec §30) with a report of what is exact, converted, assumed or lost. |
+| `tools/mesh_check.py` | Mesh-side binding checks (spec §22.9): opens the glTF / USD assets and checks that bound nodes exist and sit where the SVJ part says. Run by `integrity_check.py --meshes`. |
+| `tools/gltf2usd.py` | GLB / glTF to OpenUSD converter for SVJ assets (spec §22.10). Needs the optional `usd-core`. |
+| `tools/usd2gltf.py` | OpenUSD to GLB preview copy of an SVJ asset (spec §22.10), the file the viewer shows. Needs the optional `usd-core`. |
 | `tools/validate_override.py` | Resolves an `*.svj-override.json` file's `base` + `patch` (new in v0.98) and validates the resulting document against the standard schema. |
 
 ---
@@ -416,10 +434,10 @@ All example files validate against the current schema (`tools/validate.py`). The
 
 ```
 schema/
-  ├── svj.schema.json             JSON Schema Draft-07 (v0.102)
+  ├── svj.schema.json             JSON Schema Draft-07 (v0.115)
   └── svj-override.schema.json    Override file structure (v0.98)
 spec/
-  └── SVJ_Spec.md                 Human-readable specification (§1–§23)
+  └── SVJ_Spec.md                 Human-readable specification (§1–§30)
 docs/
   └── naming_convention.md        SVJ::category::name glTF convention + canonical part names
 examples/
@@ -431,6 +449,17 @@ templates/
 tools/
   ├── validate.py                 Schema + cross-reference validation (multi-axle, drivetrain, multibody, constraints)
   ├── multiaxle_check.py          Multi-axle cross-reference rules (v0.99)
+  ├── engine_check.py             Engine declaration checks and sound sources (v0.107)
+  ├── powertrain_check.py         Part-load torque, shift points, torque converter (v0.108)
+  ├── reference_check.py          Reference pose, mass, brakes, bushings, aero consistency (v0.111)
+  ├── steering_check.py           Steering consistency (v0.110)
+  ├── setup_check.py              Adjustments and setups (v0.103)
+  ├── variant_check.py            Variants (v0.112)
+  ├── convert_frame.py            SAE J670 <-> ISO 8855 (v0.109)
+  ├── tire_model.py               Magic Formula evaluator (v0.104)
+  ├── chrono_convert.py           SVJ <-> Chrono::Vehicle converter (spec §30)
+  ├── mesh_check.py               Mesh-side binding checks (spec §22.9)
+  ├── gltf2usd.py, usd2gltf.py    glTF <-> OpenUSD conversion (spec §22.10)
   ├── drivetrain_check.py         Differential-control rules (v0.99.3)
   ├── constraints_check.py        Movable parts: checks, kinematics, per-pose CG / inertia, contacts (v0.99.5–0.99.8)
   ├── suspension_view.py          Deprecated suspension expanded to bodies and joints (v0.99.8)

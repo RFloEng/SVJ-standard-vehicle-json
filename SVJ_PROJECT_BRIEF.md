@@ -7,8 +7,8 @@ SVJ (Standard Vehicle JSON) is a universal exchange format for vehicle dynamics 
 ## Repo Structure
 
 ```
-spec/SVJ_Spec.md                        THE specification (§1–§28)
-schema/svj.schema.json                  JSON Schema Draft-07 (v0.102)
+spec/SVJ_Spec.md                        THE specification (§1–§30)
+schema/svj.schema.json                  JSON Schema Draft-07 (v0.115)
 schema/svj-override.schema.json         Override file structure (v0.98)
 schema/svj-combination.schema.json     Combination file structure (v0.101)
 examples/                               ~30 examples (real cars, 2-axle skeletons, multi-axle skeletons, real multi-axle trucks, visual-binding, articulated-parts, tire file)
@@ -20,6 +20,9 @@ tools/multibody_check.py                Mass-body / marker / joint-type rules (v
 tools/drivetrain_check.py               Differential lock_control / coupling rules (v0.99.3)
 tools/engine_check.py                    Engine declaration checks and sound-order formulas (v0.107)
 tools/powertrain_check.py                Part-load torque, shift points, torque converter: evaluators and checks (v0.108)
+tools/reference_check.py                 Reference pose, mass, brakes, bushings, aero consistency (v0.111)
+tools/steering_check.py                  Steering ratios, wheel placement, steering joint and coupling (v0.110)
+tools/chrono_convert.py                  SVJ <-> Project Chrono::Vehicle JSON converter, with a report (§30)
 tools/convert_frame.py                   SAE J670 <-> ISO 8855 conversion, frame detection and checks (v0.109)
 tools/constraints_check.py              Joints, springs, actuators, latches, couplings, contacts, poses (§24)
 tools/loop_solver.py                    Loop-closure solver, suspension gains and alignment (§26)
@@ -112,7 +115,7 @@ Spec §23, all optional and backward-compatible:
 - `gearbox.type: "amt"`; checker validates groups, kerb-load sum and the declared wheelbase; svj-py `axle_groups`, `plated_masses`, weight share from group loads or front/rear group centres; viewer axle-groups panel and correct F/R bias on multi-axle vehicles
 - **`examples/man_tgs_32_430_8x4_twin_steer_tipper.svj.json`** — first real multi-axle vehicle (MAN UK body-builder sheet, May 2022)
 
-## v0.99.3 → v0.108 — Summary (details in CHANGELOG.md)
+## v0.99.3 → v0.115 — Summary (details in CHANGELOG.md)
 
 - **v0.99.3** Differential control: `lock_control` stage chains, `transfer_case.coupling` (§10.6.1)
 - **v0.99.4** Strut/damper conventions: `strut_lower` hardpoint, `damper.reference` (`damper`|`wheel`)
@@ -123,6 +126,13 @@ Spec §23, all optional and backward-compatible:
 - **v0.103** Adjustments and setups (§29): `adjustments[]` (range or list of values on a path or linked paths), `setups[]` (`{path: value}`), `active_setup`; paths use `id` selectors, e.g. `constraints[spring_fl].preload`
 - Viewer v4.7 has a **Geometry** tab (bump camber, bump steer, track and wheel-recession change, kingpin geometry, roll centre) from a JS port of the loop solver; keep it in step with `tools/loop_solver.py`
 - Rule for USD assets (§22.10): poses, animation and solids may exist in an asset only as copies of data the JSON has first; JSON wins; only shapes and appearance live in the asset alone; converters write the JSON first
+- **v0.115** Hand brake (§12.7): `brakes.handbrake` (torque per braked wheel, axle, lever), `lock_control` input `handbrake`, `coupling.close_time`
+- **v0.114** Speed-sensitive differential lock (§10.8): optional `speed_curve` (|Δω| → locking torque), added to `preload + lock·|T_in|`
+- **v0.113** Tyre class and the surface a tyre was fitted on (§11.1, §11.5), the SVJ side of STJ grip rules
+- **v0.112** Variants (§29.5): `variants[]`, named edits of the base file (another engine, parts, geometry); `tools/variant_check.py`
+- **v0.111** Physical consistency (§7.4, §12.6, §13.3, §24): reference pose, spring law, mass and inertia on every body, brake chain, bushing and aero conventions; `tools/reference_check.py`
+- **v0.110** Steering wheel placement and steering boxes (§8.7, §25.4); `tools/steering_check.py`
+- **v0.109** ISO 8855 axes (§2.1); `tools/convert_frame.py`
 - **v0.108** Part-load engine torque and engine braking (`torque_curve_closed`, `part_throttle[]`), gearbox shift points and latency, torque converter data (§10.3.6, §10.4.1, §10.5.2); evaluators in `tools/powertrain_check.py`
 - **v0.107** Engine declaration for sound simulation (§10.3.2): `kind`, `cycle`, `layout` with firing order and angles, `aspiration` and chargers, `exhaust`, `intake`, `limiter`, motor `pole_pairs`; sound-order formulas in §10.3.3; the torque curve stays the only source of torque
 - **v0.106** `assets.meshes[].preview`: a glTF copy of a USD asset that the viewer shows (`tools/usd2gltf.py`); the USD stays the source
