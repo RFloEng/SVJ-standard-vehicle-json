@@ -379,6 +379,7 @@ python tools/multibody_check.py --joints examples/bmw_e30_325i_semi_trailing.svj
 | `tools/mesh_check.py` | Mesh-side binding checks (spec §22.9): opens the glTF / USD assets and checks that bound nodes exist and sit where the SVJ part says. Run by `integrity_check.py --meshes`. |
 | `tools/gltf2usd.py` | GLB / glTF to OpenUSD converter for SVJ assets (spec §22.10). Needs the optional `usd-core`. |
 | `tools/usd2gltf.py` | OpenUSD to GLB preview copy of an SVJ asset (spec §22.10), the file the viewer shows. Needs the optional `usd-core`. |
+| `tools/spec_toc.py` | Regenerates the table of contents of `spec/SVJ_Spec.md` (`--check` fails when it is out of date). |
 | `tools/validate_override.py` | Resolves an `*.svj-override.json` file's `base` + `patch` (new in v0.98) and validates the resulting document against the standard schema. |
 
 ---
@@ -464,6 +465,7 @@ tools/
   ├── constraints_check.py        Movable parts: checks, kinematics, per-pose CG / inertia, contacts (v0.99.5–0.99.8)
   ├── suspension_view.py          Deprecated suspension expanded to bodies and joints (v0.99.8)
   ├── upgrade.py                  Pre-v0.111 files -> current spec version
+  ├── spec_toc.py                 Table of contents of the spec
   ├── migrate_suspension.py       Deprecated suspension -> unified model (v0.100)
   ├── assemble.py                 Attachments: interfaces, combination file, composite (spec §27)
   ├── loop_solver.py              Loop-closure solver: wheel travel, camber, toe (spec §26)
