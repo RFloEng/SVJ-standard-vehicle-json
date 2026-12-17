@@ -59,9 +59,10 @@
             "0.113",
             "0.114",
             "0.115",
-            "0.116"
+            "0.116",
+            "0.117"
           ],
-          "description": "SVJ specification version. '0.97' adds glTF visual binding, '0.98' validation/benchmarks, '0.99' multi-axle vehicles (A{n}{L|R|C} corners, axles, suspension_couplings, multi-wheel stations). '0.99.1' adds axle_groups, plated masses and explicit wheelbase definitions. '0.99.2' extends the glTF visual binding layer: full category set, visual on links/steering/wheels/brakes/springs/dampers/aero, and the 'placement' field for parts defined by hardpoints. '0.99.3' adds differential control: lock_control (dynamic differential lock) and transfer_case.coupling (torque-limited centre coupling). '0.99.4' adds the strut_lower hardpoint convention for MacPherson/Chapman struts and damper.reference ('damper' or 'wheel'). '0.99.5' adds movable parts: constraints[] (joint, spring, actuator between mass bodies), poses[] and chassis.markers. '0.99.6' completes the constraint set: latch, coupling and joint.drive. '0.99.7' adds the optional display name on bodies, constraints and poses, and the naming vocabulary for movable parts. '0.99.8' adds the contact constraint (primitives at markers with a penalty law). '0.100' unifies the suspension: wheel stations are bodies, joints and elements (spring, damper; linear or torsional) with a thin wheel_stations[] list and anti_roll_bars[]; the corner-based suspension section is deprecated. '0.101' adds attachments: interfaces[] (named frames with a role and size), attachments[] (units fitted to this vehicle) and the svj-combination file. '0.102' adds collision proxies: collision[] on the chassis and on mass bodies, and collision_ignore. '0.103'-'0.106' add adjustments/setups, the tyre evaluator formulas and OpenUSD assets. '0.107' adds the engine declaration for sound simulation: kind, cycle, layout/firing angles, aspiration, exhaust, intake, limiter and motor pole pairs. '0.108' adds part-load engine torque and engine braking (torque_curve_closed, part_throttle[]), gearbox shift points and latency, and the torque converter data. '0.109' moves the vehicle frame from SAE J670 to ISO 8855 (X forward, Y left, Z up); see spec 2.1. '0.110' adds the steering wheel placement (position, column_axis, column_rake) and the steering consistency checks (spec 8.7), and the steering box linkage of the multibody model (spec 25.4). '0.111' adds reference_pose, the spring force law (preload at the reference pose), the chassis remainder and inertia rule, brakes.proportioning, aerodynamics.coefficients.cpm_reference and the bushing, wheel spin, damper and LSD conventions (spec 7.2.3, 7.4, 12.6, 13.3, 24.4, 24.5). '0.113' adds the tyre class and the surface a tyre was fitted on (spec 11.5). '0.114' adds the optional speed_curve of a differential, the locking torque from the speed difference of its outputs, for viscous couplings (spec 10.8). '0.115' adds the hand brake (brakes.handbrake, the lock_control input 'handbrake') and transfer_case.coupling.close_time (spec 12.7, 10.8.1, 10.6.1). '0.116' adds the charger boost response (engine.aspiration.chargers[].boost and .intercooler, spec 10.3.2)."
+          "description": "SVJ specification version. '0.97' adds glTF visual binding, '0.98' validation/benchmarks, '0.99' multi-axle vehicles (A{n}{L|R|C} corners, axles, suspension_couplings, multi-wheel stations). '0.99.1' adds axle_groups, plated masses and explicit wheelbase definitions. '0.99.2' extends the glTF visual binding layer: full category set, visual on links/steering/wheels/brakes/springs/dampers/aero, and the 'placement' field for parts defined by hardpoints. '0.99.3' adds differential control: lock_control (dynamic differential lock) and transfer_case.coupling (torque-limited centre coupling). '0.99.4' adds the strut_lower hardpoint convention for MacPherson/Chapman struts and damper.reference ('damper' or 'wheel'). '0.99.5' adds movable parts: constraints[] (joint, spring, actuator between mass bodies), poses[] and chassis.markers. '0.99.6' completes the constraint set: latch, coupling and joint.drive. '0.99.7' adds the optional display name on bodies, constraints and poses, and the naming vocabulary for movable parts. '0.99.8' adds the contact constraint (primitives at markers with a penalty law). '0.100' unifies the suspension: wheel stations are bodies, joints and elements (spring, damper; linear or torsional) with a thin wheel_stations[] list and anti_roll_bars[]; the corner-based suspension section is deprecated. '0.101' adds attachments: interfaces[] (named frames with a role and size), attachments[] (units fitted to this vehicle) and the svj-combination file. '0.102' adds collision proxies: collision[] on the chassis and on mass bodies, and collision_ignore. '0.103'-'0.106' add adjustments/setups, the tyre evaluator formulas and OpenUSD assets. '0.107' adds the engine declaration for sound simulation: kind, cycle, layout/firing angles, aspiration, exhaust, intake, limiter and motor pole pairs. '0.108' adds part-load engine torque and engine braking (torque_curve_closed, part_throttle[]), gearbox shift points and latency, and the torque converter data. '0.109' moves the vehicle frame from SAE J670 to ISO 8855 (X forward, Y left, Z up); see spec 2.1. '0.110' adds the steering wheel placement (position, column_axis, column_rake) and the steering consistency checks (spec 8.7), and the steering box linkage of the multibody model (spec 25.4). '0.111' adds reference_pose, the spring force law (preload at the reference pose), the chassis remainder and inertia rule, brakes.proportioning, aerodynamics.coefficients.cpm_reference and the bushing, wheel spin, damper and LSD conventions (spec 7.2.3, 7.4, 12.6, 13.3, 24.4, 24.5). '0.113' adds the tyre class and the surface a tyre was fitted on (spec 11.5). '0.114' adds the optional speed_curve of a differential, the locking torque from the speed difference of its outputs, for viscous couplings (spec 10.8). '0.115' adds the hand brake (brakes.handbrake, the lock_control input 'handbrake') and transfer_case.coupling.close_time (spec 12.7, 10.8.1, 10.6.1). '0.116' adds the charger boost response (engine.aspiration.chargers[].boost and .intercooler, spec 10.3.2). '0.117' adds cameras[] (spec 31)."
         },
         "description": {
           "type": "string"
@@ -849,6 +850,102 @@
         "$ref": "#/definitions/constraint"
       },
       "description": "Joints, springs and actuators between mass bodies (spec 24)."
+    },
+    "cameras": {
+      "type": "array",
+      "description": "Camera positions: the driver's eyes and alternative views (v0.117, spec 31).",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Short label for a camera menu."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "driver",
+              "interior",
+              "hood",
+              "bumper",
+              "wheel",
+              "chase",
+              "exterior"
+            ],
+            "description": "driver: the driver's eye point. chase: follows the vehicle from behind (uses 'chase', not 'position')."
+          },
+          "body": {
+            "type": "string",
+            "default": "chassis",
+            "description": "'chassis' or a chassis.mass_bodies[].id the camera is fixed to; it moves with that body."
+          },
+          "position": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            },
+            "description": "[x, y, z] in the vehicle frame (ISO 8855) at the reference pose, m."
+          },
+          "orientation": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            },
+            "description": "Unit quaternion [x, y, z, w] (as everywhere in SVJ). The identity [0, 0, 0, 1] looks along +X (forward) with +Z up."
+          },
+          "fov": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 3.141592653589793,
+            "description": "Vertical field of view, rad."
+          },
+          "near": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "far": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "default": {
+            "type": "boolean",
+            "description": "The camera a simulator starts in; at most one."
+          },
+          "chase": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "distance": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Distance behind the vehicle, m."
+              },
+              "height": {
+                "type": "number",
+                "description": "Height above the vehicle origin, m."
+              },
+              "look_ahead": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Distance ahead of the vehicle the camera looks at, m."
+              }
+            }
+          }
+        }
+      }
     },
     "poses": {
       "type": "array",

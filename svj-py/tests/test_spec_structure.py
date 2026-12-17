@@ -21,7 +21,7 @@ def _body():
 
 def test_sections_run_in_order():
     nums = [int(m.group(1)) for line in _body() if (m := re.match(r"## (\d+)\. ", line))]
-    assert nums == list(range(1, 31)), nums
+    assert nums == list(range(1, 32)), nums
     titles = [line for line in _body() if line.startswith("## ")]
     assert titles[-2].startswith("## Annex A") and titles[-1].startswith("## Annex B")
 

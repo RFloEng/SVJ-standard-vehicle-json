@@ -1,7 +1,7 @@
 {
   "_metadata": {
     "specification": "SVJ",
-    "version": "0.112",
+    "version": "0.117",
     "description": "Mazda MX-5 ND2 (2019+) 2.0L Skyactiv-G 6MT Club — factory specs where available, engineering estimates marked.",
     "coordinate_system": "ISO_8855",
     "units": "SI",
@@ -1956,6 +1956,35 @@
       "_est_note": "ESC confirmed with DSC-Track; thresholds estimated"
     }
   },
+  "cameras": [
+    {
+      "id": "driver",
+      "name": "Driver",
+      "kind": "driver",
+      "default": true,
+      "position": [-1.45, 0.37, 0.96],
+      "orientation": [0, 0, 0, 1],
+      "fov": 1.1,
+      "_est": true,
+      "_note": "estimated: eyes about 0.5 m behind and 0.22 m above the steering wheel hub of a typical seating position"
+    },
+    {
+      "id": "hood",
+      "name": "Bonnet",
+      "kind": "hood",
+      "position": [0.55, 0.0, 0.88],
+      "orientation": [0, 0, 0, 1],
+      "fov": 1.2,
+      "_est": true
+    },
+    {
+      "id": "chase",
+      "name": "Chase",
+      "kind": "chase",
+      "fov": 0.9,
+      "chase": { "distance": 6.0, "height": 2.0, "look_ahead": 4.0 }
+    }
+  ],
   "powertrain": {
     "layout": "FR",
     "layout_source": "Mazda: front-midship engine, rear-wheel drive",

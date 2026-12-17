@@ -1323,6 +1323,11 @@ def _assemble(data, V, chassis, steers, stations, tire, engine_file, transmissio
          "frame": {"shift_to_svj_origin": rv(shift), "note": "p_svj = p_chrono - shift; the Chrono chassis frame is the reference frame of the chassis body"},
          "chassis": {k: chassis[k] for k in ("Driver Position", "Rear Connector Location") if k in chassis}}
     doc["x_chrono"] = x
+    dp = chassis.get("Driver Position")
+    if isinstance(dp, dict) and isinstance(dp.get("Location"), list) and len(dp["Location"]) == 3:
+        doc["cameras"] = [{"id": "driver", "name": "Driver", "kind": "driver", "default": True, "position": rv(vsub(dp["Location"], shift)),
+                           "orientation": _quat_wxyz_to_xyzw(dp.get("Orientation") or [1, 0, 0, 0])}]
+        rep.add("converted", "chassis", "Chrono 'Driver Position' became the driver camera of cameras[] (shifted to the SVJ origin)")
     if steer_raw and steer_raw[0]["template"] == "PitmanArm":
         x["steering_subsystem"] = steer_raw[0]          # lets SVJ -> Chrono write the Pitman arm back unchanged
     if getattr(rep, "mesh_dir", None):
@@ -1555,6 +1560,24 @@ def _write_json(path, obj):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=2)
         f.write(chr(10))
+
+
+def _quat_wxyz_to_xyzw(q):
+    return [q[1], q[2], q[3], q[0]]
+
+
+def _driver_position(doc, xc, C, rep):
+    """Chrono 'Driver Position' from the driver camera of cameras[] (chassis-fixed), else the one kept in x_chrono, else a default."""
+    cam = next((c for c in (doc.get("cameras") or []) if isinstance(c, dict) and c.get("kind") == "driver"
+                and c.get("body", "chassis") == "chassis" and isinstance(c.get("position"), list) and len(c["position"]) == 3), None)
+    if cam:
+        x, y, z, w = cam.get("orientation") or [0, 0, 0, 1]
+        return {"Location": r6v(C(cam["position"])), "Orientation": [w, x, y, z]}
+    kept = (xc.get("chassis") or {}).get("Driver Position")
+    if kept:
+        return kept
+    rep.add("assumed", "chassis", "no driver camera: the Chrono 'Driver Position' is a default (0, 0.5, 1.2)")
+    return {"Location": [0.0, 0.5, 1.2], "Orientation": [1, 0, 0, 0]}
 
 
 def svj_to_chrono(doc, outdir, name=None, rep=None, svj_dir=None):
@@ -1865,7 +1888,7 @@ def svj_to_chrono(doc, outdir, name=None, rep=None, svj_dir=None):
                "Components": [{"Centroidal Frame": {"Location": r6v(C(com)), "Orientation": [1, 0, 0, 0]}, "Mass": r6(mr),
                                "Moments of Inertia": [r6(v) for v in dr], "Products of Inertia": [r6(Ir[0][1]), r6(Ir[0][2]), r6(Ir[1][2])],
                                "Void": False}],
-               "Driver Position": (xc.get("chassis") or {}).get("Driver Position", {"Location": [0.0, 0.5, 1.2], "Orientation": [1, 0, 0, 0]})}
+               "Driver Position": _driver_position(doc, xc, C, rep)}
     cf = f"{name}/chassis/{name}_chassis.json"
     out_files[cf] = chassis
     rep.add("converted", "chassis", "Chrono chassis = SVJ total minus the bodies in mass_bodies (suspension, steering, wheel assemblies), by parallel-axis subtraction")

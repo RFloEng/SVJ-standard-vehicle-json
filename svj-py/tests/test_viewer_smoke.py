@@ -83,6 +83,20 @@ def test_every_example_opens(page, name):
     assert page.problems == []
 
 
+
+def test_vehicle_cameras(page):
+    _open(page, "file-input", REPO / "templates" / "mazda_mx5_nd2_2024.svj.json")
+    page.wait_for_function("() => document.getElementById('cam-select').options.length === 4", timeout=30000)
+    for cid in ("driver", "hood", "chase"):
+        page.evaluate("id => setCameraById(id)", cid)
+        page.wait_for_function("id => document.getElementById('cam-label').textContent.includes(id)", arg=cid)
+        assert page.is_visible("#cam-label")
+    page.keyboard.press("Escape")
+    page.wait_for_function("() => document.getElementById('cam-label').style.display === 'none'")
+    assert page.input_value("#cam-select") == ""
+    assert page.problems == []
+
+
 @pytest.mark.parametrize("mesh", ["chrono_synth.usdc", "chrono_nissan_patrol.usdc"])
 def test_usdc_meshes_load(page, mesh):
     _open(page, "glb-file-input", REPO / "examples" / "meshes" / mesh)
