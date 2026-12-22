@@ -1786,16 +1786,17 @@ function mfParams(s){
   const lam={}; MF_SCALING.forEach(k=>lam[k]=1); Object.entries(pj.scaling||{}).forEach(([k,v])=>{ if(k in lam&&typeof v==='number') lam[k]=v; });
   const comb=mfNums(pj.combined);
   return {model:pj.model||'MF52', lat:mfNums(pj.lateral), lon:mfNums(pj.longitudinal), alg:mfNums(pj.aligning), comb, roll:mfNums(pj.rolling_resistance),
-          lam, Fz0, p0, R0, V0:(ref.speed>0?ref.speed:16.7), axis:(pj.axis_system==='SAE_J670'?'SAE_J670':'ISO_8855'), hasComb:!!((comb.rCx1||0)!==0||(comb.rCy1||0)!==0)};
+          lam, Fz0, p0, R0, V0:(ref.speed>0?ref.speed:16.7), axis:(['SAE_J670','MF_TYRE'].includes(pj.axis_system)?pj.axis_system:'ISO_8855'), pressure:(s.pressure>0?s.pressure:null), hasComb:!!((comb.rCx1||0)!==0||(comb.rCy1||0)!==0)};
 }
 function mfForces(p,Fz,kappa=0,alpha=0,gamma=0,pressure=null,combined=true,Vx=null){
   const out={Fx:0,Fy:0,Mz:0,My:0,Fx0:0,Fy0:0,Gxa:1,Gyk:1,SVyk:0,Kya:0,Kxk:0,mu_x:0,mu_y:0,t:0,Mzr:0,s:0};
   if(!p||!(Fz>0)) return out;
+  if(p.axis==='MF_TYRE') alpha=-alpha;   // ISO axes, but the file's slip angle has the opposite sign (spec 11.13)
   const EPS=1e-9, sgn=x=>(x>0)-(x<0), at=Math.atan, L=p.lam, X=p.lon, Y=p.lat, Z=p.alg, R=p.comb, g=(d,k)=>d[k]||0;
   const mf=(B,C,D,E,x,sh)=>{ const bx=B*x; return D*Math.sin(C*at(bx-E*(bx-at(bx))))+(sh||0); };
   const wgt=(B,C,E,s_,sh)=>{ const n=Math.cos(C*at(B*s_-E*(B*s_-at(B*s_)))), d=Math.cos(C*at(B*sh-E*(B*sh-at(B*sh)))); return Math.abs(d)>EPS?n/d:1; };
   const dv=(a,b)=>Math.abs(b)>EPS?a/b:0;
-  const Fz0p=L.LFZO*p.Fz0, dfz=(Fz-Fz0p)/Fz0p, pi=(pressure!=null?pressure:p.p0), dpi=(p.p0&&pi!=null)?(pi-p.p0)/p.p0:0, R0=p.R0||0, gm=gamma, mf62=p.model==='MF62';
+  const Fz0p=L.LFZO*p.Fz0, dfz=(Fz-Fz0p)/Fz0p, pi=(pressure!=null?pressure:(p.pressure ?? p.p0)), dpi=(p.p0&&pi!=null)?(pi-p.p0)/p.p0:0, R0=p.R0||0, gm=gamma, mf62=p.model==='MF62';
   // longitudinal (33-42)
   const Cx=g(X,'pCx1')*L.LCX;
   const mu_x=(g(X,'pDx1')+g(X,'pDx2')*dfz)*(1+g(X,'pPx3')*dpi+g(X,'pPx4')*dpi*dpi)*(1-g(X,'pDx3')*gm*gm)*L.LMUX, Dx=mu_x*Fz;
@@ -1856,6 +1857,7 @@ function mfForces(p,Fz,kappa=0,alpha=0,gamma=0,pressure=null,combined=true,Vx=nu
   if(Object.keys(p.roll).length&&Vx!=null&&R0){ const q=k=>p.roll[k]||0, pr=(p.p0&&pi)?pi/p.p0:1;
     My=-Fz*R0*(q('qsy1')+q('qsy2')*Fx/p.Fz0+q('qsy3')*Math.abs(Vx/p.V0)+q('qsy4')*Math.pow(Vx/p.V0,4)+(q('qsy5')+q('qsy6')*Fz/p.Fz0)*gm*gm)*Math.pow(Fz/p.Fz0,q('qsy7'))*Math.pow(pr,q('qsy8'))*L.LMY; }
   Object.assign(out,{Fx,Fy,Mz,My,Fx0,Fy0,Gxa,Gyk,SVyk,Kya,Kxk,mu_x,mu_y:ly.mu_y,t,Mzr,s});
+  if(p.axis==='MF_TYRE') out.Kya = out.Kya ? -out.Kya : 0;
   if(p.axis==='SAE_J670') ['Fy','Fy0','Mz','Mzr','SVyk','Kya','s'].forEach(k => { out[k] = out[k] ? -out[k] : 0; });   // legacy signs -> ISO 8855 (spec 11.13)
   return out;
 }

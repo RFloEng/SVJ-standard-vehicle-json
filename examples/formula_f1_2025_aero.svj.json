@@ -624,6 +624,7 @@
     },
     "components": [
       {
+        "id": "front_wing",
         "name": "front_wing",
         "description": "Front wing assembly including endplates",
         "Cl_contribution": -3.2,
@@ -634,6 +635,7 @@
         }
       },
       {
+        "id": "rear_wing",
         "name": "rear_wing",
         "description": "Rear wing main plane and beam wing",
         "Cl_contribution": -2.8,
@@ -644,6 +646,7 @@
         }
       },
       {
+        "id": "floor",
         "name": "floor",
         "description": "Underbody floor and diffuser",
         "Cl_contribution": -5.1,

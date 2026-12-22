@@ -281,6 +281,48 @@ def _anti_roll_bars(doc, warnings):
                 warnings.append(f"anti_roll_bars '{bar.get('id')}': modelled_by '{ref}' is not a constraint id (spec 25.5)")
 
 
+def _tyre_refs(doc, errors, warnings):
+    """A station's `set_ref` must name a set of the file, when the file has sets (spec 9.10, 25.2)."""
+    sets = (doc.get("tires") or {}).get("sets")
+    if not isinstance(sets, dict) or not sets:
+        return
+    for st in doc.get("wheel_stations") or []:
+        wheel = st.get("wheel") if isinstance(st.get("wheel"), dict) else {}
+        holders = [st.get("tire"), wheel] + [p.get("tire") for p in wheel.get("positions") or [] if isinstance(p, dict)]
+        for h in holders:
+            ref = h.get("set_ref") if isinstance(h, dict) else None
+            if ref is not None and ref not in sets:
+                errors.append(f"wheel_stations[{st.get('id')}]: set_ref '{ref}' is not in tires.sets")
+                return
+
+
+def _aero_ids(doc, errors, warnings):
+    """Aero components are referenced by `id` (spec 13.5)."""
+    aero = doc.get("aerodynamics") or {}
+    comps = [c for c in aero.get("components") or [] if isinstance(c, dict)]
+    ids = [c.get("id") or c.get("name") for c in comps]
+    for c in comps:
+        if not c.get("id"):
+            warnings.append(f"aerodynamics.components '{c.get('name')}': no id (spec 13.5)")
+    for dup in sorted({i for i in ids if ids.count(i) > 1}, key=str):
+        errors.append(f"aerodynamics.components: '{dup}' is used twice")
+    systems = aero.get("active_systems") or {}
+    for key, system in (systems.items() if isinstance(systems, dict) else enumerate(systems)):
+        ref = system.get("component_ref") if isinstance(system, dict) else None
+        if ref is not None and ref not in ids:
+            errors.append(f"aerodynamics.active_systems.{key}: component_ref '{ref}' is not a component")
+    maps = dict(aero.get("maps") or {})
+    for c in comps:
+        maps.update({f"{c.get('id') or c.get('name')}.{k}": v for k, v in (c.get("maps") or {}).items()})
+    for name, m in maps.items():
+        if not isinstance(m, dict):
+            continue
+        for axis, key in ((m.get("x_axis"), "x"), (m.get("y_axis"), "y")):
+            values = [p.get(key) for p in m.get("values") or [] if isinstance(p, dict)]
+            if axis in ("yaw_angle", "pitch_angle") and any(isinstance(v, (int, float)) and abs(v) > 3.2 for v in values):
+                warnings.append(f"aerodynamics.maps.{name}: {axis} beyond 3.2 rad; are these degrees? (spec 13.4)")
+
+
 def _tyres(doc, warnings):
     """A `pacejka` set that evaluates to no cornering stiffness (spec 11.13): `pKy2` or, for MF 6.2, `pKy4` is missing."""
     for sid, ts in ((doc.get("tires") or {}).get("sets") or {}).items():
@@ -401,6 +443,11 @@ def check(doc):
         try:
             fn(doc, errors, warnings) if fn in (_springs, _mass) else fn(doc, warnings)
         except Exception as e:                    # a malformed file is the schema's finding, not a crash here
+            warnings.append(f"reference_check: {fn.__name__[1:]} could not be evaluated ({type(e).__name__}: {e})")
+    for fn in (_tyre_refs, _aero_ids):
+        try:
+            fn(doc, errors, warnings)
+        except Exception as e:
             warnings.append(f"reference_check: {fn.__name__[1:]} could not be evaluated ({type(e).__name__}: {e})")
     try:
         _aids(doc, errors, warnings)

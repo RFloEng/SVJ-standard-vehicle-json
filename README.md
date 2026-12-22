@@ -23,7 +23,7 @@ A file can be tiny. This one is valid, and enough to share a car's basic dimensi
 
 ```json
 {
-  "_metadata": { "specification": "SVJ", "version": "0.121", "coordinate_system": "ISO_8855", "units": "SI" },
+  "_metadata": { "specification": "SVJ", "version": "0.122", "coordinate_system": "ISO_8855", "units": "SI" },
   "chassis": {
     "mass_total": 1077,
     "center_of_gravity": [-1.086, 0.0, 0.43],
@@ -67,7 +67,7 @@ pip install jsonschema
 python tools/validate.py templates/mazda_mx5_nd2_2024.svj.json
 ```
 
-You get `OK  Valid SVJ 0.121`, plus warnings that say, in plain words, what looks physically off (a spring that pulls at rest, an inertia that is not physical, a brake bias that the hardware does not give).
+You get `OK  Valid SVJ 0.122`, plus warnings that say, in plain words, what looks physically off (a spring that pulls at rest, an inertia that is not physical, a brake bias that the hardware does not give).
 
 **2. See it in 3D.** Open [`viewer/svj_viewer_v5.0.html`](viewer/svj_viewer_v5.0.html) in a browser (it loads three.js from a CDN, so it needs a network connection) and drag a `.svj.json` file onto it. You can orbit the car, inspect the suspension and drivetrain, look through the driver's eyes, and line up a 3D model with the physics data ([guide](docs/viewer_mesh_fitting.md)).
 
@@ -270,8 +270,9 @@ Every example validates against the current schema. A few to start with:
 
 ## What's new
 
-The current schema version is **0.121**. Recent changes:
+The current schema version is **0.122**. Recent changes:
 
+- **v0.122**: tyre property-file signs (`MF_TYRE`), checked wheel-station data, aero maps in radians
 - **v0.121**: rules for every case where two readers could build different cars: precedence, how ratios and controller outputs combine, hub reduction
 - **v0.120.1**: corrections to sign conventions, formulas, defaults and tools (no new fields)
 - **v0.120**: clutch torque capacity, driver limits (pedal forces, steering wheel torque and rate)
@@ -288,7 +289,7 @@ The full list is in [`CHANGELOG.md`](CHANGELOG.md); the details of the earliest 
 ## Repository layout
 
 ```
-schema/        JSON Schema Draft-07 (v0.121) and the override-file schema
+schema/        JSON Schema Draft-07 (v0.122) and the override-file schema
 spec/          The specification (SVJ_Spec.md)
 docs/          Naming convention for 3D nodes, viewer guide, early release notes
 examples/      Cars, trucks, trailers, tyres, controllers (and examples/scripts/ for Lua files)

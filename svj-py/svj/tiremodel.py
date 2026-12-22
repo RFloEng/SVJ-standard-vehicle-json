@@ -105,7 +105,7 @@ def params(tire_set, name=""):
     return p
 
 
-AXIS_SYSTEMS = ("ISO_8855", "SAE_J670")
+AXIS_SYSTEMS = ("ISO_8855", "SAE_J670", "MF_TYRE")
 # Quantities that change sign between the SAE/Pacejka tyre axes and ISO 8855 for the same physical situation.
 _AXIS_FLIPPED = ("Fy", "Fy0", "Mz", "Mzr", "SVyk", "Kya", "s")
 # Coefficients that change sign to rewrite a set from SAE signs to ISO signs (and back): Fy and Mz negate exactly,
@@ -138,6 +138,8 @@ def to_iso_set(pj):
     """Rewrite a `pacejka` block with SAE/Pacejka signs to ISO 8855 signs (and an ISO one to SAE: the map is its own
     inverse). The result drops `axis_system` when it is ISO and declares SAE_J670 otherwise."""
     was = pj.get("axis_system", "ISO_8855")
+    if was == "MF_TYRE":
+        raise ValueError("an MF_TYRE set differs from SVJ only in the sign of the slip angle: it is evaluated, not rewritten")
     out = _flipped(pj, _SAE_ISO_FLIP)
     now = "ISO_8855" if was == "SAE_J670" else "SAE_J670"
     if now == "ISO_8855":
@@ -194,6 +196,8 @@ def forces(p, Fz, kappa=0.0, alpha=0.0, gamma=0.0, pressure=None, Vx=None, combi
     dfz = (Fz - Fz0p) / Fz0p
     if pressure is not None and pressure <= 0:
         raise ValueError("inflation pressure must be positive (absolute Pa)")
+    if p.axis == "MF_TYRE":                        # ISO axes, but the file's slip angle is tan(alpha) = +Vsy / Vx
+        alpha = -alpha
     pi = pressure if pressure is not None else getattr(p, "pressure", p.p0)
     dpi = (pi - p.p0) / p.p0 if (p.p0 and pi is not None) else 0.0
     R0 = p.R0 or 0.0
@@ -300,6 +304,8 @@ def forces(p, Fz, kappa=0.0, alpha=0.0, gamma=0.0, pressure=None, Vx=None, combi
 
     out.update(Fx=Fx, Fy=Fy, Mz=Mz, My=My, Fx0=Fx0, Fy0=Fy0, Gxa=Gxa, Gyk=Gyk, SVyk=SVyk, Kya=Kya, Kxk=Kxk,
                mu_x=mu_x, mu_y=mu_y, t=t, Mzr=Mzr, s=s)
+    if p.axis == "MF_TYRE":                        # forces are already in ISO axes; only d/dalpha changes sign
+        out["Kya"] = -out["Kya"] if out["Kya"] else 0.0
     if p.axis == "SAE_J670":                       # legacy signs: convert to the ISO result at the interface
         for k in _AXIS_FLIPPED:
             out[k] = -out[k] if out[k] else 0.0
