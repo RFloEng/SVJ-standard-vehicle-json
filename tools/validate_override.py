@@ -64,6 +64,12 @@ def resolve(override_path, override_doc, override_schema_path=None):
         return None, [f"base file not found: {base_path}"]
     with open(base_path, encoding="utf-8") as f:
         base_doc = json.load(f)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "svj-py"))
+    from svj.loader import _resolve_refs
+    try:                                                     # §3.4 rule 2: the base's $refs are expanded first
+        base_doc = _resolve_refs(base_doc, base_path.parent, set())
+    except Exception as e:                                   # noqa: BLE001
+        return None, [f"cannot resolve $ref in the base file: {e}"]
     return merge_patch(base_doc, override_doc["patch"]), []
 
 

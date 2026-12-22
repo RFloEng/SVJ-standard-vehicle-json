@@ -21,6 +21,18 @@ from svj.constraints import check as constraints_check
 from svj.setups import check as setups_check
 from svj.variants import check as variants_check
 from svj.multibody import check as multibody_check
+from svj.safecheck import guarded
+
+multiaxle_check = guarded("multiaxle", multiaxle_check)
+drivetrain_check = guarded("drivetrain", drivetrain_check)
+multibody_check = guarded("multibody", multibody_check)
+engine_check = guarded("engine", engine_check)
+powertrain_check = guarded("powertrain", powertrain_check)
+steering_check = guarded("steering", steering_check)
+reference_check = guarded("reference", reference_check)
+constraints_check = guarded("constraints", constraints_check)
+setups_check = guarded("setups", setups_check)
+variants_check = guarded("variants", variants_check)
 from svj.vehicle import STATION_RE
 
 
@@ -191,10 +203,16 @@ def _consistency_checks(data: dict) -> tuple[list[str], list[str]]:
     if tire_sets:
         for corner in stations:
             c = susp.get(corner, {})
-            refs = [c.get("tire", {}).get("set_ref", ""), c.get("wheel", {}).get("set_ref", "")]
-            refs += [p.get("tire", {}).get("set_ref", "") for p in c.get("wheel", {}).get("positions", [])]
+            def _set_ref(obj):
+                t = obj if isinstance(obj, dict) else {}
+                return t.get("set_ref", "")
+
+            wheel = c.get("wheel") if isinstance(c.get("wheel"), dict) else {}
+            positions = wheel.get("positions") if isinstance(wheel.get("positions"), list) else []
+            refs = [_set_ref(c.get("tire")), _set_ref(wheel)]
+            refs += [_set_ref((p or {}).get("tire") if isinstance(p, dict) else None) for p in positions]
             for ref in refs:
-                if ref and ref not in tire_sets:
+                if ref and (not isinstance(ref, str) or ref not in tire_sets):
                     warnings.append(
                         f"consistency: {corner} tire set_ref='{ref}' not in tires.sets"
                     )

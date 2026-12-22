@@ -109,7 +109,7 @@ _AXIS_FLIPPED = ("Fy", "Fy0", "Mz", "Mzr", "SVyk", "Kya", "s")
 # Fx and My are unchanged. The horizontal shifts (pHy1, pHy2, pHy3, qHz*) stay: they are in slip angle, not in force.
 _SAE_ISO_FLIP = {
     "lateral": ("pKy1", "pVy1", "pVy2", "pVy3", "pVy4", "pKy6", "pKy7"),
-    "aligning": ("qDz6", "qDz7", "qDz8", "qDz9", "qDz10", "qDz11"),
+    "aligning": ("qDz6", "qDz7", "qDz8", "qDz9", "qDz10", "qDz11", "qBz10", "ssz1", "ssz3", "ssz4"),
     "combined": ("rVy1", "rVy2", "rVy3"),
 }
 # Coefficients that multiply an odd power of the inclination angle: flipping them is the same as gamma -> -gamma.
@@ -215,7 +215,7 @@ def forces(p, Fz, kappa=0.0, alpha=0.0, gamma=0.0, pressure=None, Vx=None, combi
         mu_y = (g(Y, "pDy1") + g(Y, "pDy2") * dfz) * (1 + g(Y, "pPy3") * dpi + g(Y, "pPy4") * dpi ** 2) * (1 - g(Y, "pDy3") * gm ** 2) * L["LMUY"]
         Dy = mu_y * Fz
         inner = _div(Fz / Fz0p, (g(Y, "pKy2") + g(Y, "pKy5") * gm ** 2) * (1 + g(Y, "pPy2") * dpi))
-        Kya = g(Y, "pKy1") * Fz0p * (1 + g(Y, "pPy1") * dpi) * (1 - g(Y, "pKy3") * abs(gm)) * math.sin(g(Y, "pKy4") * _atan(inner)) * L["LKY"]
+        Kya = g(Y, "pKy1") * Fz0p * (1 + g(Y, "pPy1") * dpi) * (1 - g(Y, "pKy3") * abs(gm)) * math.sin((g(Y, "pKy4") if mf62 or "pKy4" in Y else 2.0) * _atan(inner)) * L["LKY"]
         Kyg = Fz * (g(Y, "pKy6") + g(Y, "pKy7") * dfz) * (1 + g(Y, "pPy5") * dpi) * L["LKYC"]
         SVyg = Fz * (g(Y, "pVy3") + g(Y, "pVy4") * dfz) * gm * L["LKYC"] * L["LMUY"]
         SVy = Fz * (g(Y, "pVy1") + g(Y, "pVy2") * dfz) * L["LVY"] * L["LMUY"] + SVyg

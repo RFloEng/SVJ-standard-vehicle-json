@@ -45,7 +45,7 @@
     "mass_total": 798,
     "wheelbase": 3.6,
     "track_front": 1.6,
-    "track_rear": 1.55,
+    "track_rear": 1.6,
     "center_of_gravity": [
       -1.8,
       0.0,
@@ -345,42 +345,42 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.8,
+          -3.6,
           0.8,
           0.295
         ],
         "markers": {
           "upper_wishbone_outer": {
             "position": [
-              -2.8,
+              -3.6,
               0.74,
               0.39
             ]
           },
           "lower_wishbone_outer": {
             "position": [
-              -2.78,
+              -3.58,
               0.76,
               0.23
             ]
           },
           "tie_rod_outer": {
             "position": [
-              -2.94,
+              -3.74,
               0.75,
               0.29
             ]
           },
           "pullrod_outer": {
             "position": [
-              -2.84,
+              -3.64,
               0.73,
               0.28
             ]
           },
           "wheel_center": {
             "position": [
-              -2.8,
+              -3.6,
               0.8,
               0.295
             ]
@@ -396,7 +396,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.8,
+          -3.6,
           0.8,
           0.295
         ],
@@ -408,7 +408,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.8,
+          -3.6,
           0.51,
           0.39
         ],
@@ -425,7 +425,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.7800000000000002,
+          -3.58,
           0.51,
           0.22999999999999998
         ],
@@ -442,7 +442,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.9450000000000003,
+          -3.745,
           0.515,
           0.295
         ],
@@ -460,7 +460,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.95,
+          -3.75,
           0.0,
           0.3
         ],
@@ -472,7 +472,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.8449999999999998,
+          -3.645,
           0.515,
           0.25
         ],
@@ -489,42 +489,42 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.8,
+          -3.6,
           -0.8,
           0.295
         ],
         "markers": {
           "upper_wishbone_outer": {
             "position": [
-              -2.8,
+              -3.6,
               -0.74,
               0.39
             ]
           },
           "lower_wishbone_outer": {
             "position": [
-              -2.78,
+              -3.58,
               -0.76,
               0.23
             ]
           },
           "tie_rod_outer": {
             "position": [
-              -2.94,
+              -3.74,
               -0.75,
               0.29
             ]
           },
           "pullrod_outer": {
             "position": [
-              -2.84,
+              -3.64,
               -0.73,
               0.28
             ]
           },
           "wheel_center": {
             "position": [
-              -2.8,
+              -3.6,
               -0.8,
               0.295
             ]
@@ -540,7 +540,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.8,
+          -3.6,
           -0.8,
           0.295
         ],
@@ -552,7 +552,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.8,
+          -3.6,
           -0.51,
           0.39
         ],
@@ -569,7 +569,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.7800000000000002,
+          -3.58,
           -0.51,
           0.22999999999999998
         ],
@@ -586,7 +586,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.9450000000000003,
+          -3.745,
           -0.515,
           0.295
         ],
@@ -603,7 +603,7 @@
         "category": "structural",
         "mass": 0.0,
         "position": [
-          -2.8449999999999998,
+          -3.645,
           -0.515,
           0.25
         ],
@@ -1666,7 +1666,7 @@
       "body_a": "upright_rl",
       "frame_a": {
         "position": [
-          -2.8,
+          -3.6,
           0.8,
           0.295
         ],
@@ -1680,7 +1680,7 @@
       "body_b": "wheel_rl",
       "frame_b": {
         "position": [
-          -2.8,
+          -3.6,
           0.8,
           0.295
         ],
@@ -1700,7 +1700,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.7,
+          -3.5,
           0.28,
           0.4
         ],
@@ -1714,7 +1714,7 @@
       "body_b": "upper_wishbone_rl",
       "frame_b": {
         "position": [
-          -2.7,
+          -3.5,
           0.28,
           0.4
         ],
@@ -1734,7 +1734,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.9,
+          -3.7,
           0.28,
           0.38
         ],
@@ -1748,7 +1748,7 @@
       "body_b": "upper_wishbone_rl",
       "frame_b": {
         "position": [
-          -2.9,
+          -3.7,
           0.28,
           0.38
         ],
@@ -1768,7 +1768,7 @@
       "body_a": "upper_wishbone_rl",
       "frame_a": {
         "position": [
-          -2.8,
+          -3.6,
           0.74,
           0.39
         ],
@@ -1782,7 +1782,7 @@
       "body_b": "upright_rl",
       "frame_b": {
         "position": [
-          -2.8,
+          -3.6,
           0.74,
           0.39
         ],
@@ -1802,7 +1802,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.68,
+          -3.48,
           0.26,
           0.24
         ],
@@ -1816,7 +1816,7 @@
       "body_b": "lower_wishbone_rl",
       "frame_b": {
         "position": [
-          -2.68,
+          -3.48,
           0.26,
           0.24
         ],
@@ -1836,7 +1836,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.88,
+          -3.68,
           0.26,
           0.22
         ],
@@ -1850,7 +1850,7 @@
       "body_b": "lower_wishbone_rl",
       "frame_b": {
         "position": [
-          -2.88,
+          -3.68,
           0.26,
           0.22
         ],
@@ -1870,7 +1870,7 @@
       "body_a": "lower_wishbone_rl",
       "frame_a": {
         "position": [
-          -2.78,
+          -3.58,
           0.76,
           0.23
         ],
@@ -1884,7 +1884,7 @@
       "body_b": "upright_rl",
       "frame_b": {
         "position": [
-          -2.78,
+          -3.58,
           0.76,
           0.23
         ],
@@ -1904,7 +1904,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.95,
+          -3.75,
           0.0,
           0.3
         ],
@@ -1918,7 +1918,7 @@
       "body_b": "rack_a2",
       "frame_b": {
         "position": [
-          -2.95,
+          -3.75,
           0.0,
           0.3
         ],
@@ -1938,7 +1938,7 @@
       "body_a": "rack_a2",
       "frame_a": {
         "position": [
-          -2.95,
+          -3.75,
           0.28,
           0.3
         ],
@@ -1952,7 +1952,7 @@
       "body_b": "tie_rod_rl",
       "frame_b": {
         "position": [
-          -2.95,
+          -3.75,
           0.28,
           0.3
         ],
@@ -1972,7 +1972,7 @@
       "body_a": "tie_rod_rl",
       "frame_a": {
         "position": [
-          -2.94,
+          -3.74,
           0.75,
           0.29
         ],
@@ -1986,7 +1986,7 @@
       "body_b": "upright_rl",
       "frame_b": {
         "position": [
-          -2.94,
+          -3.74,
           0.75,
           0.29
         ],
@@ -2006,7 +2006,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.85,
+          -3.65,
           0.3,
           0.22
         ],
@@ -2020,7 +2020,7 @@
       "body_b": "pullrod_rl",
       "frame_b": {
         "position": [
-          -2.85,
+          -3.65,
           0.3,
           0.22
         ],
@@ -2040,7 +2040,7 @@
       "body_a": "pullrod_rl",
       "frame_a": {
         "position": [
-          -2.84,
+          -3.64,
           0.73,
           0.28
         ],
@@ -2054,7 +2054,7 @@
       "body_b": "upright_rl",
       "frame_b": {
         "position": [
-          -2.84,
+          -3.64,
           0.73,
           0.28
         ],
@@ -2073,7 +2073,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.8,
+          -3.6,
           0.8,
           -0.005
         ],
@@ -2087,7 +2087,7 @@
       "body_b": "upright_rl",
       "frame_b": {
         "position": [
-          -2.8,
+          -3.6,
           0.8,
           0.295
         ],
@@ -2109,7 +2109,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.8,
+          -3.6,
           0.8,
           -0.005
         ],
@@ -2123,7 +2123,7 @@
       "body_b": "upright_rl",
       "frame_b": {
         "position": [
-          -2.8,
+          -3.6,
           0.8,
           0.295
         ],
@@ -2180,7 +2180,7 @@
       "body_a": "upright_rr",
       "frame_a": {
         "position": [
-          -2.8,
+          -3.6,
           -0.8,
           0.295
         ],
@@ -2194,7 +2194,7 @@
       "body_b": "wheel_rr",
       "frame_b": {
         "position": [
-          -2.8,
+          -3.6,
           -0.8,
           0.295
         ],
@@ -2214,7 +2214,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.7,
+          -3.5,
           -0.28,
           0.4
         ],
@@ -2228,7 +2228,7 @@
       "body_b": "upper_wishbone_rr",
       "frame_b": {
         "position": [
-          -2.7,
+          -3.5,
           -0.28,
           0.4
         ],
@@ -2248,7 +2248,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.9,
+          -3.7,
           -0.28,
           0.38
         ],
@@ -2262,7 +2262,7 @@
       "body_b": "upper_wishbone_rr",
       "frame_b": {
         "position": [
-          -2.9,
+          -3.7,
           -0.28,
           0.38
         ],
@@ -2282,7 +2282,7 @@
       "body_a": "upper_wishbone_rr",
       "frame_a": {
         "position": [
-          -2.8,
+          -3.6,
           -0.74,
           0.39
         ],
@@ -2296,7 +2296,7 @@
       "body_b": "upright_rr",
       "frame_b": {
         "position": [
-          -2.8,
+          -3.6,
           -0.74,
           0.39
         ],
@@ -2316,7 +2316,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.68,
+          -3.48,
           -0.26,
           0.24
         ],
@@ -2330,7 +2330,7 @@
       "body_b": "lower_wishbone_rr",
       "frame_b": {
         "position": [
-          -2.68,
+          -3.48,
           -0.26,
           0.24
         ],
@@ -2350,7 +2350,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.88,
+          -3.68,
           -0.26,
           0.22
         ],
@@ -2364,7 +2364,7 @@
       "body_b": "lower_wishbone_rr",
       "frame_b": {
         "position": [
-          -2.88,
+          -3.68,
           -0.26,
           0.22
         ],
@@ -2384,7 +2384,7 @@
       "body_a": "lower_wishbone_rr",
       "frame_a": {
         "position": [
-          -2.78,
+          -3.58,
           -0.76,
           0.23
         ],
@@ -2398,7 +2398,7 @@
       "body_b": "upright_rr",
       "frame_b": {
         "position": [
-          -2.78,
+          -3.58,
           -0.76,
           0.23
         ],
@@ -2418,7 +2418,7 @@
       "body_a": "rack_a2",
       "frame_a": {
         "position": [
-          -2.95,
+          -3.75,
           -0.28,
           0.3
         ],
@@ -2432,7 +2432,7 @@
       "body_b": "tie_rod_rr",
       "frame_b": {
         "position": [
-          -2.95,
+          -3.75,
           -0.28,
           0.3
         ],
@@ -2452,7 +2452,7 @@
       "body_a": "tie_rod_rr",
       "frame_a": {
         "position": [
-          -2.94,
+          -3.74,
           -0.75,
           0.29
         ],
@@ -2466,7 +2466,7 @@
       "body_b": "upright_rr",
       "frame_b": {
         "position": [
-          -2.94,
+          -3.74,
           -0.75,
           0.29
         ],
@@ -2486,7 +2486,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.85,
+          -3.65,
           -0.3,
           0.22
         ],
@@ -2500,7 +2500,7 @@
       "body_b": "pullrod_rr",
       "frame_b": {
         "position": [
-          -2.85,
+          -3.65,
           -0.3,
           0.22
         ],
@@ -2520,7 +2520,7 @@
       "body_a": "pullrod_rr",
       "frame_a": {
         "position": [
-          -2.84,
+          -3.64,
           -0.73,
           0.28
         ],
@@ -2534,7 +2534,7 @@
       "body_b": "upright_rr",
       "frame_b": {
         "position": [
-          -2.84,
+          -3.64,
           -0.73,
           0.28
         ],
@@ -2553,7 +2553,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.8,
+          -3.6,
           -0.8,
           -0.005
         ],
@@ -2567,7 +2567,7 @@
       "body_b": "upright_rr",
       "frame_b": {
         "position": [
-          -2.8,
+          -3.6,
           -0.8,
           0.295
         ],
@@ -2589,7 +2589,7 @@
       "body_a": "chassis",
       "frame_a": {
         "position": [
-          -2.8,
+          -3.6,
           -0.8,
           -0.005
         ],
@@ -2603,7 +2603,7 @@
       "body_b": "upright_rr",
       "frame_b": {
         "position": [
-          -2.8,
+          -3.6,
           -0.8,
           0.295
         ],

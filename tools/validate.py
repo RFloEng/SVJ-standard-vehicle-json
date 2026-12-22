@@ -54,6 +54,19 @@ def load_json(path) -> dict:
         return json.load(f)
 
 
+from svj.safecheck import guarded  # noqa: E402
+from svj.loader import _resolve_refs  # noqa: E402
+
+multiaxle_check = guarded("multi-axle", multiaxle_check)
+drivetrain_check = guarded("drivetrain", drivetrain_check)
+multibody_check = guarded("multibody", multibody_check)
+engine_check = guarded("engine", engine_check)
+powertrain_check = guarded("powertrain", powertrain_check)
+constraints_check = guarded("constraints", constraints_check)
+steering_check = guarded("steering", steering_check)
+reference_check = guarded("reference", reference_check)
+
+
 def _is_ref_error(err) -> bool:
     """True if this error (or its cause) is an unresolvable external $ref."""
     for candidate in (err, err.cause):
@@ -94,6 +107,13 @@ def validate_file(svj_path: str, schema: dict, strict: bool) -> bool:
             return False
         print(f"  override of {doc['_metadata']['base']}: validating the resolved document")
         doc = resolved
+
+    try:                                                        # modular files (§3.2)
+        doc = _resolve_refs(doc, Path(svj_path).resolve().parent, set())
+    except Exception as e:                                       # noqa: BLE001
+        print(f"  ERROR  cannot resolve $ref: {e}")
+        print("  FAILED 1 error(s)")
+        return False
 
     if (doc.get("_metadata") or {}).get("format") == "svj-combination":
         return _validate_combination(svj_path, doc, schema, schema_local, strict)
@@ -151,22 +171,22 @@ def validate_file(svj_path: str, schema: dict, strict: bool) -> bool:
     warnings.extend(rf_warnings)
 
     # Collision proxies (spec §28)
-    col_errors, col_warnings = _col.check(doc)
+    col_errors, col_warnings = guarded("collision", _col.check)(doc)
     errors.extend(col_errors)
     warnings.extend(col_warnings)
 
     # Camera positions (spec §31)
-    cam_errors, cam_warnings = _cam.check(doc)
+    cam_errors, cam_warnings = guarded("camera", _cam.check)(doc)
     errors.extend(cam_errors)
     warnings.extend(cam_warnings)
 
     # Controller scripts (spec §32); a `uri` is read from the folder of the file
-    scr_errors, scr_warnings = _scr.check(doc, str(Path(svj_path).resolve().parent))
+    scr_errors, scr_warnings = guarded("script", _scr.check)(doc, str(Path(svj_path).resolve().parent))
     errors.extend(scr_errors)
     warnings.extend(scr_warnings)
 
     # Adjustments and setups (spec §29): ranges, paths, and every setup must still validate once applied
-    su_errors, su_warnings = _setup.check(doc)
+    su_errors, su_warnings = guarded("setup", _setup.check)(doc)
     errors.extend(su_errors)
     warnings.extend(su_warnings)
     if not su_errors:
@@ -180,7 +200,7 @@ def validate_file(svj_path: str, schema: dict, strict: bool) -> bool:
             errors.extend(f"setup '{st['id']}': {e}" for e in c_e)
 
     # Variants (spec §29.5): every variant, applied, must be a valid file of its own
-    va_errors, va_warnings = _variant.check(doc)
+    va_errors, va_warnings = guarded("variant", _variant.check)(doc)
     errors.extend(va_errors)
     warnings.extend(va_warnings)
     if not va_errors:
@@ -191,7 +211,7 @@ def validate_file(svj_path: str, schema: dict, strict: bool) -> bool:
                     path_str = " → ".join(str(p) for p in err.absolute_path) if err.absolute_path else "<root>"
                     errors.append(f"variant '{vr['id']}': [{path_str}] {err.message}")
             for fn in (multiaxle_check, drivetrain_check, multibody_check, engine_check, powertrain_check, constraints_check,
-                       steering_check, reference_check, _setup.check):
+                       steering_check, reference_check, guarded("setup", _setup.check)):
                 v_e, _v_w = fn(applied)
                 errors.extend(f"variant '{vr['id']}': {e}" for e in v_e)
 
@@ -223,10 +243,10 @@ def validate_file(svj_path: str, schema: dict, strict: bool) -> bool:
 
     # Version advisory
     version = doc.get("_metadata", {}).get("version", "unknown")
-    if version not in ("0.99", "0.99.1", "0.99.2", "0.99.3", "0.99.4", "0.99.5", "0.99.6", "0.99.7", "0.99.8", "0.100", "0.101", "0.102", "0.103", "0.104", "0.105", "0.106", "0.107", "0.108", "0.109", "0.110", "0.111", "0.112", "0.113", "0.114", "0.115", "0.116", "0.117", "0.118", "0.119", "0.120"):
+    if version not in ("0.99", "0.99.1", "0.99.2", "0.99.3", "0.99.4", "0.99.5", "0.99.6", "0.99.7", "0.99.8", "0.100", "0.101", "0.102", "0.103", "0.104", "0.105", "0.106", "0.107", "0.108", "0.109", "0.110", "0.111", "0.112", "0.113", "0.114", "0.115", "0.116", "0.117", "0.118", "0.119", "0.120", "0.120.1"):
         warnings.append(
-            f"_metadata.version is '{version}' — current spec is '0.120' "
-            "(tyre class and the surface a tyre was fitted on)"
+            f"_metadata.version is '{version}' — current spec is '0.120.1' "
+            "(corrections to signs, formulas and defaults)"
         )
 
     for w in warnings:

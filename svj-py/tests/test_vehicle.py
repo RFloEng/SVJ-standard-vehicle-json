@@ -1723,7 +1723,7 @@ class TestAntiRollBarElements:
 
 
 class TestLeafPack:
-    P = dict(id="lp", axle="axle", x_front=-0.6, x_rear=0.6, seat_x=0.0, y=0.5, z=-0.2, leaves=6, width=0.07,
+    P = dict(id="lp", axle="axle", x_front=0.6, x_rear=-0.6, seat_x=0.0, y=0.5, z=-0.2, leaves=6, width=0.07,
              thickness=0.008, mass=24.0, arch=0.08)
 
     def test_chain_reproduces_the_cantilever_deflection_for_any_segment_count(self):
@@ -1735,7 +1735,7 @@ class TestLeafPack:
             ks = {c["id"][5:]: c["rate"] for c in r["constraints"] if c["id"].startswith("bend_")}
             tip, f = p["x_rear"], 1.0                         # unit tip force on the rear half
             defl = sum(((tip - hinges[i]["frame_a"]["position"][0]) ** 2) * f / ks[i] for i in ks if "_rear_" in i)
-            exact = f * (tip - p["seat_x"]) ** 3 / (3 * bending_stiffness(p))
+            exact = f * abs(tip - p["seat_x"]) ** 3 / (3 * bending_stiffness(p))
             assert defl == pytest.approx(exact, rel=1e-6), m
 
     def test_seat_rate_and_masses(self):
@@ -1897,7 +1897,7 @@ class TestCollisionProxies:
 
 class TestAntiRollBarGenerator:
     P = dict(id="arb", x=-1.6, z=-0.25, y_mount=0.45, y_lever=0.35, lever_x=-0.2, diameter=0.02, arm_l="trailing_arm_rl", arm_r="trailing_arm_rr",
-             link_l=[-2.0, -0.35, -0.10], link_r=[-2.0, 0.35, -0.10], stations=["RL", "RR"])
+             link_l=[-2.0, 0.35, -0.10], link_r=[-2.0, -0.35, -0.10], stations=["RL", "RR"])
 
     def _doc(self):
         doc, _ = TestTorsionBeam()._doc()
@@ -2220,3 +2220,26 @@ class TestTireModel:
             c = characteristics(params(s, name))
             assert 30000 < c["cornering_stiffness"] < 70000 and 1.0 < c["mu_y_peak"] < 1.6 and 1.0 < c["mu_x_peak"] < 1.6, (name, c)
             assert 0.01 < c["pneumatic_trail"] < 0.06
+
+
+class TestGeneratorsUseIsoSides:
+    """Left is +y, X forward, Z up (spec 2.1)."""
+
+    def test_left_parts_are_on_the_left(self):
+        from svj.antirollbar import anti_roll_bar
+        from svj.torsionbeam import twist_beam
+        for r in (anti_roll_bar(TestAntiRollBarGenerator.P), twist_beam(TestTorsionBeam.P)):
+            ys = {b["id"]: b["position"][1] for b in r["bodies"]}
+            assert all(y > 0 for i, y in ys.items() if i.endswith("_l") or i.endswith("_rl"))
+            assert all(y < 0 for i, y in ys.items() if i.endswith("_r") or i.endswith("_rr"))
+
+    def test_leaf_pack_rates_are_positive_and_the_arch_is_up(self):
+        from svj.leafpack import leaf_pack
+        p = dict(TestLeafPack.P, end_rear="shackle", shackle_length=0.1)
+        r = leaf_pack(p)
+        assert r["rate"] > 0 and all(c["rate"] > 0 for c in r["constraints"] if "rate" in c)
+        z = {b["id"]: b["position"][2] for b in r["bodies"]}
+        assert z["lp_front_1"] > z["lp_front_4"]                      # the seat is higher than the ends
+        assert z["shackle_lp_rear"] > z["lp_rear_4"]
+        with pytest.raises(ValueError):
+            leaf_pack(dict(p, x_front=-0.6, x_rear=0.6))

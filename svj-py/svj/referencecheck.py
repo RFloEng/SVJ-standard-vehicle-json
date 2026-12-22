@@ -272,6 +272,20 @@ def _brakes(doc, warnings):
 
 
 # ── bushings, wheel hinge ─────────────────────────────────────────────────────
+def _tyres(doc, warnings):
+    """A `pacejka` set that evaluates to no cornering stiffness (spec 11.13): `pKy2` or, for MF 6.2, `pKy4` is missing."""
+    for sid, ts in ((doc.get("tires") or {}).get("sets") or {}).items():
+        pj = (ts or {}).get("pacejka") or {}
+        lat = pj.get("lateral") or {}
+        if not lat.get("pKy1"):
+            continue
+        missing = [k for k in ("pKy2",) if not lat.get(k) and not lat.get("pKy5")]
+        if pj.get("model") == "MF62" and not lat.get("pKy4"):
+            missing.append("pKy4")
+        if missing:
+            warnings.append(f"tires.sets.{sid}.pacejka: cornering stiffness is zero without {', '.join(missing)} (spec 11.13)")
+
+
 def _bushings(doc, warnings):
     ch = doc.get("chassis") or {}
     sts = ls._station_map(doc)
@@ -374,7 +388,7 @@ def check(doc):
     errors, warnings = [], []
     if not isinstance(doc, dict):
         return errors, warnings
-    for fn in (_springs, _mass, _brakes, _bushings, _aero):
+    for fn in (_springs, _mass, _brakes, _bushings, _aero, _tyres):
         try:
             fn(doc, errors, warnings) if fn in (_springs, _mass) else fn(doc, warnings)
         except Exception as e:                    # a malformed file is the schema's finding, not a crash here

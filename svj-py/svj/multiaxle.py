@@ -127,9 +127,15 @@ def check(doc):
             if m:
                 beam_axles.setdefault(topo["axle_body"].get("id"), set()).add(int(m.group(1)))
 
-        wheel = c.get("wheel", {})
+        wheel = c.get("wheel") if isinstance(c.get("wheel"), dict) else {}
         mult = wheel.get("multiplicity", 1)
+        if not isinstance(mult, int) or isinstance(mult, bool) or mult < 1:
+            errors.append(f"suspension.{key}.wheel: multiplicity must be a positive integer, not {mult!r} (§23.4)")
+            mult = 1
         pos = wheel.get("positions")
+        if pos is not None and not isinstance(pos, list):
+            errors.append(f"suspension.{key}.wheel: positions must be a list (§23.4)")
+            pos = None
         if pos is not None and len(pos) != mult:
             errors.append(f"suspension.{key}.wheel: positions has {len(pos)} entries but multiplicity is {mult} (§23.4)")
         if mult > 1 and pos is None and "dual_spacing" not in wheel:

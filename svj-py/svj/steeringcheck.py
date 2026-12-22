@@ -92,7 +92,10 @@ def _right_steer(doc, sid, X):
     if a is None:
         return None
     iso = frame_of(doc) == ISO                                  # the steer angle is defined in ISO axes (y to the left)
-    centre_y = ls._wheel_centre(doc, ls._station_map(doc)[sid], X)[1] * (1 if iso else -1)
+    centre = ls._wheel_centre(doc, ls._station_map(doc)[sid], X)
+    if centre is None:                                          # an unresolved marker is reported by the constraints check
+        return None
+    centre_y = centre[1] * (1 if iso else -1)
     s = 1.0 if centre_y >= 0 else -1.0                          # +1 on the left: the spin axis points outboard, to +y
     return math.atan2(s * a[0], s * a[1] * (1 if iso else -1))
 

@@ -19,7 +19,7 @@ import sys
 E_STEEL = 206e9
 G_STEEL = 79.3e9
 _S2 = math.sqrt(0.5)
-SIDES = (("l", -1.0), ("r", 1.0))
+SIDES = (("l", 1.0), ("r", -1.0))             # ISO 8855: left is +y
 
 
 Q_Z_TO_Y = [-_S2, 0.0, 0.0, _S2]                   # frame whose z axis is the lateral +y axis

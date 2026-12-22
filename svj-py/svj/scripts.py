@@ -216,14 +216,21 @@ def _close(a, b, tol):
     return a == b
 
 
+_NO_NEUTRAL = ("clutch_request", "rev_limit")       # not returning them means no request, which no number states
+
+
 def _compare(want, got, tol, path=""):
     if isinstance(want, dict):
         if not isinstance(got, dict):
             return [f"{path or 'outputs'}: expected a table, the script gave {got!r}"]
         out = []
         for k, v in want.items():
-            if k not in got:                                  # what the script does not return is zero (spec 32.2)
-                out += _compare(v, 0, tol, f"{path}{k}.") if not isinstance(v, dict) else [f"{path}{k}: missing from the script's outputs"]
+            if k not in got:                                  # what the script does not return is neutral (spec 32.3)
+                neutral = None if not path and k in _NO_NEUTRAL else 1 if not path and k == "throttle_limit" else 0
+                if isinstance(v, dict) or neutral is None:
+                    out += [f"{path}{k}: missing from the script's outputs"]
+                else:
+                    out += _compare(v, neutral, tol, f"{path}{k}.")
             else:
                 out += _compare(v, got[k], tol, f"{path}{k}.")
         return out

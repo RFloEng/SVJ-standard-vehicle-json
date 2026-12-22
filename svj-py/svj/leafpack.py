@@ -31,12 +31,12 @@ def bending_stiffness(p):
 
 def seat_rate(p):
     """Vertical rate at the axle seat (N/m): 48 EI / L^3 with L the span between the end attachments."""
-    return 48.0 * bending_stiffness(p) / (p["x_rear"] - p["x_front"]) ** 3
+    return 48.0 * bending_stiffness(p) / abs(p["x_front"] - p["x_rear"]) ** 3
 
 
 def joint_rate(p):
     m = int(p.get("segments", 4))
-    seg = (p["x_rear"] - p["x_front"]) / 2.0 / m
+    seg = abs(p["x_front"] - p["x_rear"]) / 2.0 / m
     return bending_stiffness(p) / seg * (m + 1) * (2 * m + 1) / (2.0 * m * m)
 
 
@@ -49,6 +49,8 @@ def leaf_pack(p):
     pid, axle, chassis = p["id"], p["axle"], p.get("chassis", "chassis")
     m = int(p.get("segments", 4))
     xf, xr = float(p["x_front"]), float(p["x_rear"])
+    if xf <= xr:
+        raise ValueError("x_front must be greater than x_rear (X points forward, spec 2.1)")
     xs = float(p.get("seat_x", (xf + xr) / 2.0))
     y, z0, arch = float(p.get("y", 0.0)), float(p["z"]), float(p.get("arch", 0.0))
     half = {"front": (xs, xf), "rear": (xs, xr)}
@@ -57,9 +59,9 @@ def leaf_pack(p):
     hyst = float(p.get("hysteresis_force", 0.0))
     bodies, cons = [], []
 
-    def z_at(x):                                         # parabolic arch, z is down: the ends hang lower than the seat
+    def z_at(x):                                         # parabolic arch, Z up: the ends hang lower than the seat
         half_span = max(abs(xf - xs), abs(xr - xs))
-        return z0 + arch * (((x - xs) / half_span) ** 2 - 1.0) if arch else z0
+        return z0 - arch * ((x - xs) / half_span) ** 2 if arch else z0
 
     for side, (x0, x1) in half.items():
         length = (x1 - x0) / m
@@ -95,10 +97,10 @@ def leaf_pack(p):
         elif end == "shackle":
             # a link of length `shackle_length` hangs from the chassis hanger and carries the pack's end on a second pin
             sl = float(p.get("shackle_length", 0.08))
-            hanger = [pos[0], pos[1], round(pos[2] - sl, 6)]
+            hanger = [pos[0], pos[1], round(pos[2] + sl, 6)]             # the hanger is above the pack end
             link = f"shackle_{pid}_{side}"
             bodies.append({"id": link, "name": f"Shackle {pid}, {side}", "category": "suspension", "mass": float(p.get("shackle_mass", 0.6)),
-                           "position": [pos[0], pos[1], round(pos[2] - sl / 2, 6)],
+                           "position": [pos[0], pos[1], round(pos[2] + sl / 2, 6)],
                            "inertia": {"Ixx": 0.001, "Iyy": 0.001, "Izz": 0.0005}, "parent": chassis, "x_derived": True})
             hf, pf = {"position": hanger, "orientation": Q_Z_TO_Y}, {"position": pos, "orientation": Q_Z_TO_Y}
             cons.append({"id": f"hanger_{pid}_{side}", "type": "joint", "joint_type": "revolute", "body_a": chassis, "body_b": link,

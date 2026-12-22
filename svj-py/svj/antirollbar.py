@@ -52,10 +52,10 @@ def anti_roll_bar(p):
     link_m = float(p.get("link_mass", 0.2))
     k = bar_rate(p)
     bodies, cons = [], []
-    for tag, s in (("l", -1.0), ("r", 1.0)):
+    for tag, s in (("l", 1.0), ("r", -1.0)):          # ISO 8855: left is +y
         half, link = f"{pid}_{tag}", f"drop_link_{pid}_{tag}"
         mid = [round((x + ex) / 2, 6), round(s * (ym + yl) / 4, 6), round((z + ez) / 2, 6)]
-        bodies.append({"id": half, "name": f"Anti-roll bar {pid}, {'left' if s < 0 else 'right'} half", "category": "suspension", "mass": half_m,
+        bodies.append({"id": half, "name": f"Anti-roll bar {pid}, {'left' if s > 0 else 'right'} half", "category": "suspension", "mass": half_m,
                        "position": mid, "inertia": {"Ixx": round(half_m * 0.01, 6), "Iyy": round(half_m * 0.01, 6), "Izz": round(half_m * 0.01, 6)},
                        "parent": ch, "x_derived": True})
         bearing = {"position": [round(x, 6), round(s * ym, 6), round(z, 6)], "orientation": Q_Z_TO_Y}
@@ -63,7 +63,7 @@ def anti_roll_bar(p):
                      "frame_a": bearing, "frame_b": bearing, "x_derived": True})
         lever_end = [round(ex, 6), round(s * yl, 6), round(ez, 6)]
         low = [float(v) for v in p["link_" + tag]]
-        bodies.append({"id": link, "name": f"Drop link {pid} {'left' if s < 0 else 'right'}", "category": "suspension", "mass": link_m,
+        bodies.append({"id": link, "name": f"Drop link {pid} {'left' if s > 0 else 'right'}", "category": "suspension", "mass": link_m,
                        "position": [round((lever_end[i] + low[i]) / 2, 6) for i in range(3)],
                        "inertia": {"Ixx": 0.001, "Iyy": 0.001, "Izz": 0.0001}, "parent": ch, "x_derived": True})
         cons.append({"id": f"ball_{link}_bar", "type": "joint", "joint_type": "spherical", "body_a": half, "body_b": link,

@@ -2802,7 +2802,7 @@
       "wheel": {
         "rim_diameter": 0.4318,
         "rim_width": 0.2032,
-        "loaded_radius": 0.313,
+        "loaded_radius": 0.3,
         "mass": 11.2,
         "rotational_inertia": 0.74,
         "set_ref": "generic_245_40r17"
@@ -2859,7 +2859,7 @@
       "wheel": {
         "rim_diameter": 0.4318,
         "rim_width": 0.2032,
-        "loaded_radius": 0.313,
+        "loaded_radius": 0.3,
         "mass": 11.2,
         "rotational_inertia": 0.74,
         "set_ref": "generic_245_40r17"
@@ -2915,7 +2915,7 @@
       "wheel": {
         "rim_diameter": 0.4318,
         "rim_width": 0.2032,
-        "loaded_radius": 0.313,
+        "loaded_radius": 0.3,
         "mass": 11.2,
         "rotational_inertia": 0.74,
         "set_ref": "generic_245_40r17"
@@ -2971,7 +2971,7 @@
       "wheel": {
         "rim_diameter": 0.4318,
         "rim_width": 0.2032,
-        "loaded_radius": 0.313,
+        "loaded_radius": 0.3,
         "mass": 11.2,
         "rotational_inertia": 0.74,
         "set_ref": "generic_245_40r17"

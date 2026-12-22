@@ -43,6 +43,8 @@ VECTOR_KEYS = {
 # Dictionaries whose entries are named positions when the value is a bare 3-vector (corner or side keyed).
 SIDE_KEYS = {"FL", "FR", "RL", "RR", "left", "right"}
 QUAT_KEYS = {"orientation", "inertia_orientation"}
+# The legacy corner model (`suspension`, Annex A): more vector keys, and every named point under `hardpoints`.
+LEGACY_VECTOR_KEYS = {"inboard_points", "inboard_mount", "outboard_mount", "drop_link_mount", "spindle_axis", "center"}
 PRODUCTS = ("Ixy", "Ixz")
 
 
@@ -150,7 +152,7 @@ def convert(doc, to=ISO):
         counts["vectors"] += len(v)
         return [flip_vector(x) for x in v]
 
-    def walk(node, path):
+    def walk(node, path, legacy=False, points=False):
         if isinstance(node, dict):
             body_frame = "inertia_orientation" in node        # inertia is then in the body's own axes
             for k, v in list(node.items()):
@@ -158,19 +160,25 @@ def convert(doc, to=ISO):
                 if k in QUAT_KEYS and _is_vec(v, 4):
                     node[k] = quat(v)
                     counts["quaternions"] += 1
+                elif k == "inertia" and isinstance(v, list) and len(v) == 3 and all(_is_vec(r, 3) for r in v):
+                    if not body_frame:
+                        for i, j in ((0, 1), (0, 2), (1, 0), (2, 0)):
+                            v[i][j] = _neg(v[i][j])
+                        counts["inertia"] += 1
                 elif k == "inertia" and isinstance(v, dict):
                     if not body_frame:
                         for p in PRODUCTS:
                             if _num(v.get(p)):
                                 v[p] = _neg(v[p])
                                 counts["inertia"] += 1
-                elif (k in VECTOR_KEYS or (k in SIDE_KEYS and _is_vec(v, 3))) and _vec_groups(v):
+                elif (k in VECTOR_KEYS or (k in SIDE_KEYS and _is_vec(v, 3)) or (points and _is_vec(v, 3))
+                      or (legacy and k in LEGACY_VECTOR_KEYS)) and _vec_groups(v):
                     node[k] = flip_value(v)
                 else:
-                    walk(v, here)
+                    walk(v, here, legacy or k == "suspension", points or (legacy and k == "hardpoints"))
         elif isinstance(node, list):
             for i, v in enumerate(node):
-                walk(v, "%s[%d]" % (path, i))
+                walk(v, "%s[%d]" % (path, i), legacy, points)
 
     walk(out, "")
 

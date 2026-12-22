@@ -85,3 +85,18 @@ def test_viewer_js_port_matches_the_python_conversion(tmp_path):
         "console.log(JSON.stringify(bad));", encoding="utf-8")
     out = subprocess.run([node, "run.js"], cwd=tmp_path, capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == []
+
+
+def test_legacy_corner_points_and_inertia_matrix_are_converted():
+    from svj.frame import convert, ISO
+    doc = {"_metadata": {"version": "0.96", "coordinate_system": "SAE_J670"},
+           "chassis": {"mass_bodies": [{"inertia": [[1, 2, 3], [2, 4, 5], [3, 5, 6]]}]},
+           "suspension": {"FL": {"topology": {"upright": {"hardpoints": {"upper_ball_joint": [0.1, -0.6, -0.5]}},
+                                              "links": [{"inboard_points": [[0, -0.3, -0.4]]}]},
+                                 "spring": {"inboard_mount": [0, -0.4, -0.7]}}}}
+    out, _ = convert(doc, ISO)
+    fl = out["suspension"]["FL"]
+    assert fl["topology"]["upright"]["hardpoints"]["upper_ball_joint"] == [0.1, 0.6, 0.5]
+    assert fl["topology"]["links"][0]["inboard_points"] == [[0, 0.3, 0.4]]
+    assert fl["spring"]["inboard_mount"] == [0, 0.4, 0.7]
+    assert out["chassis"]["mass_bodies"][0]["inertia"] == [[1, -2, -3], [-2, 4, 5], [-3, 5, 6]]
