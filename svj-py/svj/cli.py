@@ -57,7 +57,8 @@ def _cmd_validate(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     schema_path = args.schema or find_schema(Path(args.file))
-    errors, warnings = validate_findings(vehicle.data, schema_path=schema_path)
+    errors, warnings = validate_findings(vehicle.data, schema_path=schema_path,
+                                         base_dir=str(Path(args.file).resolve().parent))
 
     print(f"SVJ file: {args.file}")
     print(f"Version:  {vehicle.version}")

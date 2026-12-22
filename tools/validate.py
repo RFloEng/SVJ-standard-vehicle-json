@@ -56,6 +56,7 @@ def load_json(path) -> dict:
 
 from svj.safecheck import guarded  # noqa: E402
 from svj.loader import _resolve_refs  # noqa: E402
+from svj import hygiene  # noqa: E402
 
 multiaxle_check = guarded("multi-axle", multiaxle_check)
 drivetrain_check = guarded("drivetrain", drivetrain_check)
@@ -126,6 +127,11 @@ def validate_file(svj_path: str, schema: dict, strict: bool) -> bool:
                 continue   # skip unresolvable external refs (e.g. tire sub-schemas)
             path_str = " → ".join(str(p) for p in err.absolute_path) if err.absolute_path else "<root>"
             errors.append(f"[{path_str}] {err.message}")
+
+    # NaN, misspelt keys, units, reserved ids, asset paths
+    hy_errors, hy_warnings = guarded("hygiene", hygiene.check)(doc)
+    errors.extend(hy_errors)
+    warnings.extend(hy_warnings)
 
     # Multi-axle cross-reference rules (spec §23.7)
     ma_errors, ma_warnings = multiaxle_check(doc)
@@ -243,10 +249,10 @@ def validate_file(svj_path: str, schema: dict, strict: bool) -> bool:
 
     # Version advisory
     version = doc.get("_metadata", {}).get("version", "unknown")
-    if version not in ("0.99", "0.99.1", "0.99.2", "0.99.3", "0.99.4", "0.99.5", "0.99.6", "0.99.7", "0.99.8", "0.100", "0.101", "0.102", "0.103", "0.104", "0.105", "0.106", "0.107", "0.108", "0.109", "0.110", "0.111", "0.112", "0.113", "0.114", "0.115", "0.116", "0.117", "0.118", "0.119", "0.120", "0.120.1", "0.121", "0.122"):
+    if version not in ("0.99", "0.99.1", "0.99.2", "0.99.3", "0.99.4", "0.99.5", "0.99.6", "0.99.7", "0.99.8", "0.100", "0.101", "0.102", "0.103", "0.104", "0.105", "0.106", "0.107", "0.108", "0.109", "0.110", "0.111", "0.112", "0.113", "0.114", "0.115", "0.116", "0.117", "0.118", "0.119", "0.120", "0.120.1", "0.121", "0.122", "0.122.1"):
         warnings.append(
-            f"_metadata.version is '{version}' — current spec is '0.122' "
-            "(tyre property-file signs, checked station data, aero maps)"
+            f"_metadata.version is '{version}' — current spec is '0.122.1' "
+            "(validator and schema corrections)"
         )
 
     for w in warnings:

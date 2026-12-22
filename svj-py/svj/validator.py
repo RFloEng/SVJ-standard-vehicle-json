@@ -40,6 +40,7 @@ def validate_findings(
     data: dict[str, Any],
     schema_path: str | Path | None = None,
     schema: dict | None = None,
+    base_dir: str | None = None,
 ) -> tuple[list[str], list[str]]:
     """Validate an SVJ document and keep errors apart from warnings.
 
@@ -50,6 +51,7 @@ def validate_findings(
         data: Parsed SVJ dict.
         schema_path: Path to svj.schema.json. If None, only consistency checks run.
         schema: Pre-loaded schema dict. Takes precedence over schema_path.
+        base_dir: Folder of the file, to read the scripts its `uri` names.
 
     Returns:
         (errors, warnings). An empty errors list means the file is valid.
@@ -68,7 +70,7 @@ def validate_findings(
 
     # Consistency checks
     try:
-        c_errors, c_warnings = _consistency_checks(data)
+        c_errors, c_warnings = _consistency_checks(data, base_dir)
     except (TypeError, AttributeError, KeyError, ValueError, IndexError) as e:
         if not errors:
             raise                       # a valid file must not crash a check: that is a bug in the check
@@ -133,7 +135,7 @@ def _schema_validate(data: dict, schema: dict) -> list[str]:
     return errors
 
 
-def _consistency_checks(data: dict) -> tuple[list[str], list[str]]:
+def _consistency_checks(data: dict, base_dir: str | None = None) -> tuple[list[str], list[str]]:
     """Cross-field consistency checks beyond what the schema can express. Returns (errors, warnings)."""
     errors: list[str] = []
     warnings: list[str] = []
@@ -266,6 +268,13 @@ def _consistency_checks(data: dict) -> tuple[list[str], list[str]]:
     errors.extend(rf_errors)
 
     # ── Movable parts (spec §24) ──
+    from svj import cameras, collision, hygiene, scripts
+    from svj.safecheck import guarded
+    for label, fn in (("hygiene", hygiene.check), ("collision", collision.check), ("camera", cameras.check),
+                      ("script", lambda d: scripts.check(d, base_dir))):
+        more_errors, more_warnings = guarded(label, fn)(data)
+        errors.extend(more_errors)
+        warnings.extend(more_warnings)
     ct_errors, ct_warnings = constraints_check(data)
     errors.extend(f"constraints: {e}" for e in ct_errors)
     warnings.extend(f"constraints: {e}" for e in ct_warnings)

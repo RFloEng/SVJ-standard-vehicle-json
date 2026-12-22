@@ -67,7 +67,8 @@
             "0.120",
             "0.120.1",
             "0.121",
-            "0.122"
+            "0.122",
+            "0.122.1"
           ],
           "description": "SVJ specification version. '0.97' adds glTF visual binding, '0.98' validation/benchmarks, '0.99' multi-axle vehicles (A{n}{L|R|C} corners, axles, suspension_couplings, multi-wheel stations). '0.99.1' adds axle_groups, plated masses and explicit wheelbase definitions. '0.99.2' extends the glTF visual binding layer: full category set, visual on links/steering/wheels/brakes/springs/dampers/aero, and the 'placement' field for parts defined by hardpoints. '0.99.3' adds differential control: lock_control (dynamic differential lock) and transfer_case.coupling (torque-limited centre coupling). '0.99.4' adds the strut_lower hardpoint convention for MacPherson/Chapman struts and damper.reference ('damper' or 'wheel'). '0.99.5' adds movable parts: constraints[] (joint, spring, actuator between mass bodies), poses[] and chassis.markers. '0.99.6' completes the constraint set: latch, coupling and joint.drive. '0.99.7' adds the optional display name on bodies, constraints and poses, and the naming vocabulary for movable parts. '0.99.8' adds the contact constraint (primitives at markers with a penalty law). '0.100' unifies the suspension: wheel stations are bodies, joints and elements (spring, damper; linear or torsional) with a thin wheel_stations[] list and anti_roll_bars[]; the corner-based suspension section is deprecated. '0.101' adds attachments: interfaces[] (named frames with a role and size), attachments[] (units fitted to this vehicle) and the svj-combination file. '0.102' adds collision proxies: collision[] on the chassis and on mass bodies, and collision_ignore. '0.103'-'0.106' add adjustments/setups, the tyre evaluator formulas and OpenUSD assets. '0.107' adds the engine declaration for sound simulation: kind, cycle, layout/firing angles, aspiration, exhaust, intake, limiter and motor pole pairs. '0.108' adds part-load engine torque and engine braking (torque_curve_closed, part_throttle[]), gearbox shift points and latency, and the torque converter data. '0.109' moves the vehicle frame from SAE J670 to ISO 8855 (X forward, Y left, Z up); see spec 2.1. '0.110' adds the steering wheel placement (position, column_axis, column_rake) and the steering consistency checks (spec 8.7), and the steering box linkage of the multibody model (spec 25.4). '0.111' adds reference_pose, the spring force law (preload at the reference pose), the chassis remainder and inertia rule, brakes.proportioning, aerodynamics.coefficients.cpm_reference and the bushing, wheel spin, damper and LSD conventions (spec 7.2.3, 7.4, 12.6, 13.3, 24.4, 24.5). '0.113' adds the tyre class and the surface a tyre was fitted on (spec 11.5). '0.114' adds the optional speed_curve of a differential, the locking torque from the speed difference of its outputs, for viscous couplings (spec 10.8). '0.115' adds the hand brake (brakes.handbrake, the lock_control input 'handbrake') and transfer_case.coupling.close_time (spec 12.7, 10.8.1, 10.6.1). '0.116' adds the charger boost response (engine.aspiration.chargers[].boost and .intercooler, spec 10.3.2). '0.117' adds cameras[] (spec 31). '0.118' adds selectable levels and more parameters to the ABS and the traction control (spec 12.4.1, 16.4.1). '0.119' adds controllers[], Lua scripts for driver aids and other behaviour (spec 32). '0.120' adds clutch.torque_capacity and engagement_point_basis and driver_controls.driver_limits (spec 10.4.2, 16.6)."
         },
@@ -100,7 +101,7 @@
                 "up",
                 "forward"
               ],
-              "additionalProperties": false,
+              "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
               "description": "Custom glTF-compatible axis specification (e.g. Y-up, -Z forward for Blender)",
               "properties": {
                 "up": {
@@ -163,7 +164,7 @@
         "data_origin": {
           "type": "object",
           "description": "Provenance of the vehicle data in this file.",
-          "additionalProperties": false,
+          "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
           "required": [
             "type"
           ],
@@ -207,7 +208,7 @@
     },
     "vehicle_info": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
       "properties": {
         "make": {
           "type": "string"
@@ -2272,7 +2273,7 @@
               },
               "adjustment_range": {
                 "type": "object",
-                "additionalProperties": false,
+                "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
                 "description": "Angular adjustment range for adjustable components.",
                 "properties": {
                   "min_deg": {
@@ -3213,7 +3214,7 @@
     "assets": {
       "description": "External visual asset manifest listing the shape-and-appearance files (glTF or OpenUSD) referenced by visual bindings.",
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
       "properties": {
         "meshes": {
           "type": "array",
@@ -3224,7 +3225,7 @@
               "id",
               "uri"
             ],
-            "additionalProperties": false,
+            "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
             "properties": {
               "id": {
                 "type": "string",
@@ -3247,7 +3248,7 @@
               "x_transform": {
                 "type": "object",
                 "description": "Whole-asset offset applied by the viewer: position (m), rotation (XYZ Euler, rad), scale.",
-                "additionalProperties": false,
+                "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
                 "properties": {
                   "position": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
                   "rotation": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
@@ -4124,7 +4125,8 @@
             "lsd_clutch",
             "lsd_torsen",
             "lsd_viscous",
-            "active"
+            "active",
+            "spool"
           ]
         },
         "location": {
@@ -4135,6 +4137,12 @@
             "center"
           ]
         },
+        "final_drive": {"type": "number", "exclusiveMinimum": 0},
+        "ramp_angle_power": {"type": "number"},
+        "ramp_angle_coast": {"type": "number"},
+        "efficiency": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "inertia": {"type": "number", "minimum": 0},
+        "mass": {"type": "number", "minimum": 0},
         "preload": {
           "type": "number",
           "minimum": 0
@@ -5196,7 +5204,7 @@
               "type": "number"
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false, "patternProperties": {"^(x_|_)": {}}
         },
         "visual": {
           "$ref": "#/definitions/visual_binding",
@@ -5572,7 +5580,7 @@
         "x",
         "value"
       ],
-      "additionalProperties": false,
+      "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
       "properties": {
         "x": {
           "type": "number"
@@ -5589,7 +5597,7 @@
         "y",
         "value"
       ],
-      "additionalProperties": false,
+      "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
       "properties": {
         "x": {
           "type": "number"
@@ -5733,7 +5741,7 @@
       "required": [
         "position"
       ],
-      "additionalProperties": false,
+      "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
       "properties": {
         "position": {
           "$ref": "#/definitions/vec3"
@@ -5987,11 +5995,7 @@
             ]
           },
           "then": {},
-          "else": {
-            "required": [
-              "rate"
-            ]
-          }
+          "else": {"anyOf": [{"required": ["rate"]}, {"required": ["rate_curve"]}]}
         }
       ]
     },
@@ -6489,7 +6493,7 @@
         },
         "range": {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
           "properties": {
             "min": {
               "oneOf": [
@@ -6592,7 +6596,7 @@
         },
         "stroke": {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": false, "patternProperties": {"^(x_|_)": {}},
           "required": [
             "min",
             "max"
@@ -7486,11 +7490,11 @@
                 "additionalProperties": true
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false, "patternProperties": {"^(x_|_)": {}}
           }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false, "patternProperties": {"^(x_|_)": {}}
     }
   },
   "allOf": [

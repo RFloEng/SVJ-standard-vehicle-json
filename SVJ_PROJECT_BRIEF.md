@@ -8,7 +8,7 @@ SVJ (Standard Vehicle JSON) is a universal exchange format for vehicle dynamics 
 
 ```
 spec/SVJ_Spec.md                        THE specification (§1–§30)
-schema/svj.schema.json                  JSON Schema Draft-07 (v0.122)
+schema/svj.schema.json                  JSON Schema Draft-07 (v0.122.1)
 schema/svj-override.schema.json         Override file structure (v0.98)
 schema/svj-combination.schema.json     Combination file structure (v0.101)
 examples/                               ~30 examples (real cars, 2-axle skeletons, multi-axle skeletons, real multi-axle trucks, visual-binding, articulated-parts, tire file)
@@ -118,7 +118,7 @@ Spec §23, all optional and backward-compatible:
 - `gearbox.type: "amt"`; checker validates groups, kerb-load sum and the declared wheelbase; svj-py `axle_groups`, `plated_masses`, weight share from group loads or front/rear group centres; viewer axle-groups panel and correct F/R bias on multi-axle vehicles
 - **`examples/man_tgs_32_430_8x4_twin_steer_tipper.svj.json`** — first real multi-axle vehicle (MAN UK body-builder sheet, May 2022)
 
-## v0.99.3 → v0.122 — Summary (details in CHANGELOG.md)
+## v0.99.3 → v0.122.1 — Summary (details in CHANGELOG.md)
 
 - **v0.99.3** Differential control: `lock_control` stage chains, `transfer_case.coupling` (§10.6.1)
 - **v0.99.4** Strut/damper conventions: `strut_lower` hardpoint, `damper.reference` (`damper`|`wheel`)
@@ -136,6 +136,7 @@ Spec §23, all optional and backward-compatible:
 - **v0.120.1** Corrections from an audit (`proposals/svj_standard_audit_2026-12.md`): signs, formulas and defaults in the spec; generators, frame converter and validator fixes; three example geometries.
 - **v0.121** Precedence and combination rules (§2.2), `hub_reduction_ratio`, anti-roll bar `lever_length` / `modelled_by`, aero ride-height reference; a combination carries each unit's tyre sets.
 - **v0.122** `axis_system: MF_TYRE`; typed wheel-station data; aero maps documented as objects, in radians; aero components keyed by `id`.
+- **v0.122.1** Validator and schema corrections; no new fields.
 - **v0.116** Charger boost response (§10.3.2): `aspiration.chargers[].boost` (`max_pressure` Pa gauge, `spool_time_up/down`, `wastegate_pressure`, `target`, `active_rpm`) and `intercooler`
 - **v0.115** Hand brake (§12.7): `brakes.handbrake` (torque per braked wheel, axle, lever), `lock_control` input `handbrake`, `coupling.close_time`
 - **v0.114** Speed-sensitive differential lock (§10.8): optional `speed_curve` (|Δω| → locking torque), added to `preload + lock·|T_in|`

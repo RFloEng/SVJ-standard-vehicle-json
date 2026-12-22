@@ -42,6 +42,9 @@ def _pseudo_suspension(doc):
     for s in stations:
         sfx = re.sub(r"[^a-z0-9_]+", "_", s["id"].lower()).strip("_")
         spring = next((c for c in cons if c.get("type") == "spring" and str(c.get("id", "")).startswith("spring_") and str(c["id"]).endswith(sfx)), None)
+        spring = spring or next((c for c in cons if c.get("type") == "spring" and
+                                 (str(c.get("id", "")).endswith("_" + sfx) or
+                                  any(str(c.get(k, "")).endswith("_" + sfx) for k in ("body_a", "body_b")))), None)
         topo = {"links": [{"name": b[: -len(sfx) - 1]} for b in body_ids if b.endswith("_" + sfx)]}
         if len(shared.get(s.get("upright_body"), [])) > 1:
             topo["axle_body"] = {"id": s.get("upright_body")}
@@ -107,6 +110,8 @@ def check(doc):
             warnings.append(f"{a['id']} has a lift block but liftable is not true")
 
     def axle_exists(aid):
+        if not corners:                                        # no stations: axles[] is all there is to check against
+            return aid in axle_ids
         return bool(axle_sides) and aid[1:].isdigit() and int(aid[1:]) in axle_sides
 
     def corner_exists(key):
