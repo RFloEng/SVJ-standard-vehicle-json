@@ -215,7 +215,7 @@ def migrate(doc):
                      "mass": axle.get("mass", 0.0), "position": _pos(axle.get("position")) or wc or [0.0, 0.0, 0.0], "markers": {}}
                 if axle.get("inertia"):
                     b["inertia"] = copy.deepcopy(axle["inertia"])
-                legacy = {k: v for k, v in axle.items() if k not in ("id", "mass", "position", "inertia", "visual")}
+                legacy = {k: v for k, v in axle.items() if k not in ("id", "mass", "position", "inertia", "visual", "hub_reduction_ratio")}
                 if legacy:
                     b["x_legacy_axle_body"] = legacy
                     notes_here.append(f"axle body '{axle['id']}': {sorted(legacy)} kept under x_legacy_axle_body (no unified counterpart yet)")
@@ -495,6 +495,8 @@ def migrate(doc):
         # ── the wheel station ───────────────────────────────────────────────────────────
         axle_key, side = _axle_of(st)
         s_out = {"id": st, "name": st, "wheel_body": wheel_id, "upright_body": carrier}
+        if axle and axle.get("hub_reduction_ratio"):
+            s_out["hub_reduction_ratio"] = axle["hub_reduction_ratio"]
         if wc:
             s_out["wheel_center_marker"] = mark_name("wheel_center")
         if steering_joint:

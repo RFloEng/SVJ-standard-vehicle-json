@@ -272,6 +272,15 @@ def _brakes(doc, warnings):
 
 
 # ── bushings, wheel hinge ─────────────────────────────────────────────────────
+def _anti_roll_bars(doc, warnings):
+    """`modelled_by` names constraints of the file (spec 25.5)."""
+    known = {c.get("id") for c in doc.get("constraints") or []}
+    for bar in doc.get("anti_roll_bars") or []:
+        for ref in bar.get("modelled_by") or []:
+            if ref not in known:
+                warnings.append(f"anti_roll_bars '{bar.get('id')}': modelled_by '{ref}' is not a constraint id (spec 25.5)")
+
+
 def _tyres(doc, warnings):
     """A `pacejka` set that evaluates to no cornering stiffness (spec 11.13): `pKy2` or, for MF 6.2, `pKy4` is missing."""
     for sid, ts in ((doc.get("tires") or {}).get("sets") or {}).items():
@@ -388,7 +397,7 @@ def check(doc):
     errors, warnings = [], []
     if not isinstance(doc, dict):
         return errors, warnings
-    for fn in (_springs, _mass, _brakes, _bushings, _aero, _tyres):
+    for fn in (_springs, _mass, _brakes, _bushings, _aero, _tyres, _anti_roll_bars):
         try:
             fn(doc, errors, warnings) if fn in (_springs, _mass) else fn(doc, warnings)
         except Exception as e:                    # a malformed file is the schema's finding, not a crash here

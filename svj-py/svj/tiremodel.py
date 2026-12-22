@@ -96,10 +96,13 @@ def params(tire_set, name=""):
     axis = pj.get("axis_system", "ISO_8855")
     if axis not in AXIS_SYSTEMS:
         raise ValueError("pacejka.axis_system must be one of %s" % (AXIS_SYSTEMS,))
-    return Params(pj.get("model", "MF52"), _group(pj.get("lateral")), _group(pj.get("longitudinal")), _group(pj.get("aligning")),
+    p = Params(pj.get("model", "MF52"), _group(pj.get("lateral")), _group(pj.get("longitudinal")), _group(pj.get("aligning")),
                   _group(pj.get("combined")), _group(pj.get("rolling_resistance")), pj.get("scaling"), float(Fz0),
                   float(p0) if isinstance(p0, (int, float)) and p0 > 0 else None, R0, name,
                   float(ref["speed"]) if isinstance(ref.get("speed"), (int, float)) and ref["speed"] > 0 else 16.7, axis)
+    own = tire_set.get("pressure")                 # default inflation: the set's pressure, else the reference (spec 11.13)
+    p.pressure = float(own) if isinstance(own, (int, float)) and own > 0 else p.p0
+    return p
 
 
 AXIS_SYSTEMS = ("ISO_8855", "SAE_J670")
@@ -191,7 +194,7 @@ def forces(p, Fz, kappa=0.0, alpha=0.0, gamma=0.0, pressure=None, Vx=None, combi
     dfz = (Fz - Fz0p) / Fz0p
     if pressure is not None and pressure <= 0:
         raise ValueError("inflation pressure must be positive (absolute Pa)")
-    pi = pressure if pressure is not None else p.p0
+    pi = pressure if pressure is not None else getattr(p, "pressure", p.p0)
     dpi = (pi - p.p0) / p.p0 if (p.p0 and pi is not None) else 0.0
     R0 = p.R0 or 0.0
     gm = gamma

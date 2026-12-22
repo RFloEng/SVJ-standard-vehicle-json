@@ -73,7 +73,8 @@ def anti_roll_bar(p):
     centre = {"position": [round(x, 6), 0.0, round(z, 6)], "orientation": Q_Z_TO_Y}
     cons.append({"id": f"torsion_{pid}", "type": "spring", "kind": "torsional", "spring_type": "torsion_bar", "rate": round(k, 6),
                  "body_a": f"{pid}_l", "body_b": f"{pid}_r", "frame_a": centre, "frame_b": centre, "x_derived": True})
-    entry = {"id": pid, "bar_rate": round(k, 6), "wheel_rate_equiv": round(drop_link_rate(p), 3)}
+    entry = {"id": pid, "bar_rate": round(k, 6), "wheel_rate_equiv": round(drop_link_rate(p), 3),       # before the motion ratio
+             "lever_length": round(lever_length(p), 6), "modelled_by": [f"torsion_{pid}"]}
     if p.get("stations"):
         entry["stations"] = list(p["stations"])
     return {"bodies": bodies, "constraints": cons, "bar_rate": k, "drop_link_rate": drop_link_rate(p), "anti_roll_bar": entry}

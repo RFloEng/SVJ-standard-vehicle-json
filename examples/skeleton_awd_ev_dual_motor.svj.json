@@ -471,13 +471,13 @@
         "id": "diff_front",
         "location": "front",
         "type": "open",
-        "final_drive": 9.0
+        "final_drive": 1.0
       },
       {
         "id": "diff_rear",
         "location": "rear",
         "type": "lsd_clutch",
-        "final_drive": 9.0
+        "final_drive": 1.0
       }
     ],
     "half_shafts": {

@@ -35,7 +35,7 @@ TYRE_WALL = 0.11          # m added to the rim radius for the rolling tyre, when
 
 def current_version():
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-    return schema["properties"]["_metadata"]["properties"]["version"]["enum"][-1]
+    return schema["properties"]["_metadata"]["properties"]["version"]["examples"][-1]
 
 
 def _version(doc):

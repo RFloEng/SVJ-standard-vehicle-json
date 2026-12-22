@@ -8,7 +8,7 @@ SVJ (Standard Vehicle JSON) is a universal exchange format for vehicle dynamics 
 
 ```
 spec/SVJ_Spec.md                        THE specification (§1–§30)
-schema/svj.schema.json                  JSON Schema Draft-07 (v0.120.1)
+schema/svj.schema.json                  JSON Schema Draft-07 (v0.121)
 schema/svj-override.schema.json         Override file structure (v0.98)
 schema/svj-combination.schema.json     Combination file structure (v0.101)
 examples/                               ~30 examples (real cars, 2-axle skeletons, multi-axle skeletons, real multi-axle trucks, visual-binding, articulated-parts, tire file)
@@ -41,7 +41,7 @@ tools/migrate_suspension.py, suspension_view.py, anti_roll_bar.py, leaf_pack.py,
 tools/validate_override.py              Override resolution + validation (v0.98)
 tools/integrity_check.py                glTF visual binding checks (v0.99.2)
 viewer/svj_viewer_v5.0.html             Interactive viewer/editor: multi-axle layout, performance tab, mesh fitting, poses panel, unified-suspension reader, combinations, collision proxies
-svj-py/                                 Python library with CLI (0.3.0; `svj.SPEC_VERSION` is the spec version it implements); svj-py/svj/ holds the code; most tools/*.py are wrappers around it
+svj-py/                                 Python library with CLI (0.4.0; `svj.SPEC_VERSION` is the spec version it implements); svj-py/svj/ holds the code; most tools/*.py are wrappers around it
 templates/mazda_mx5_nd2_2024.svj.json   Full vehicle template (unified suspension)
 proposals/                              Historical design proposals (read-only)
 ```
@@ -118,7 +118,7 @@ Spec §23, all optional and backward-compatible:
 - `gearbox.type: "amt"`; checker validates groups, kerb-load sum and the declared wheelbase; svj-py `axle_groups`, `plated_masses`, weight share from group loads or front/rear group centres; viewer axle-groups panel and correct F/R bias on multi-axle vehicles
 - **`examples/man_tgs_32_430_8x4_twin_steer_tipper.svj.json`** — first real multi-axle vehicle (MAN UK body-builder sheet, May 2022)
 
-## v0.99.3 → v0.120.1 — Summary (details in CHANGELOG.md)
+## v0.99.3 → v0.121 — Summary (details in CHANGELOG.md)
 
 - **v0.99.3** Differential control: `lock_control` stage chains, `transfer_case.coupling` (§10.6.1)
 - **v0.99.4** Strut/damper conventions: `strut_lower` hardpoint, `damper.reference` (`damper`|`wheel`)
@@ -134,6 +134,7 @@ Spec §23, all optional and backward-compatible:
 - **v0.119** Lua scripts (§32): `controllers[]` for driver aids (`kind`, `rate`, signal `inputs`/`outputs`, declarative `fallback`) and a tyre-set `script` for models the Magic Formula cannot replicate (`forces(inputs, dt, state)`; Pacejka stays the standard and the fallback); `script` as `uri`+`sha256` or `source`, `conformance[]` steps, sandbox rules; `tools/script_check.py`; examples `controller_traction_control` and `tire_script_example`
 - **v0.120** Clutch capacity and driver limits (§10.4.2, §16.6): `clutch.torque_capacity`, `engagement_point_basis`, `driver_controls.driver_limits`; closes simulator item S5
 - **v0.120.1** Corrections from an audit (`proposals/svj_standard_audit_2026-12.md`): signs, formulas and defaults in the spec; generators, frame converter and validator fixes; three example geometries.
+- **v0.121** Precedence and combination rules (§2.2), `hub_reduction_ratio`, anti-roll bar `lever_length` / `modelled_by`, aero ride-height reference; a combination carries each unit's tyre sets.
 - **v0.116** Charger boost response (§10.3.2): `aspiration.chargers[].boost` (`max_pressure` Pa gauge, `spool_time_up/down`, `wastegate_pressure`, `target`, `active_rpm`) and `intercooler`
 - **v0.115** Hand brake (§12.7): `brakes.handbrake` (torque per braked wheel, axle, lever), `lock_control` input `handbrake`, `coupling.close_time`
 - **v0.114** Speed-sensitive differential lock (§10.8): optional `speed_curve` (|Δω| → locking torque), added to `preload + lock·|T_in|`

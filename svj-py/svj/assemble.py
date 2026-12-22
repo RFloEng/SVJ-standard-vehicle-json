@@ -408,6 +408,19 @@ def _qid(uid, name):
     return f"{uid}.{name}"
 
 
+def _carry_tyre_sets(uid, doc, station, out):
+    """A unit's station keeps its own tyres: each `set_ref` is qualified and the set copied into the composite (spec 27.5)."""
+    sets = (doc.get("tires") or {}).get("sets") or {}
+    wheel = station.get("wheel") if isinstance(station.get("wheel"), dict) else {}
+    holders = [station.get("tire"), wheel]
+    holders += [p.get("tire") for p in wheel.get("positions") or [] if isinstance(p, dict)]
+    for h in holders:
+        ref = h.get("set_ref") if isinstance(h, dict) else None
+        if isinstance(ref, str) and ref in sets:
+            h["set_ref"] = _qid(uid, ref)
+            out.setdefault("tires", {}).setdefault("sets", {})[h["set_ref"]] = copy.deepcopy(sets[ref])
+
+
 def _map_body(uid, name):
     if name in (None, "ground"):
         return name
@@ -501,7 +514,19 @@ def _place_unit(uid, doc, T, out):
         if isinstance(ns.get("steering_joint"), str):
             ns["steering_joint"] = _qid(uid, ns["steering_joint"])
         ns.pop("coupling_ref", None)
+        _carry_tyre_sets(uid, doc, ns, out)
         out.setdefault("wheel_stations", []).append(ns)
+    for bar in doc.get("anti_roll_bars") or []:
+        nb = copy.deepcopy(bar)
+        nb["id"] = _qid(uid, bar["id"])
+        nb["stations"] = [_qid(uid, s) for s in bar.get("stations") or []]
+        if not nb["stations"]:
+            del nb["stations"]
+        if bar.get("modelled_by"):
+            nb["modelled_by"] = [_qid(uid, c) for c in bar["modelled_by"]]
+        if bar.get("drop_link_mounts"):
+            nb["drop_link_mounts"] = {_qid(uid, s): _place_frame(T, p, None)[0] for s, p in bar["drop_link_mounts"].items()}
+        out.setdefault("anti_roll_bars", []).append(nb)
     for p in doc.get("poses") or []:
         np_ = copy.deepcopy(p)
         np_["id"] = _qid(uid, p["id"])

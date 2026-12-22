@@ -4,7 +4,7 @@ Baseline: commit `760f990`. Three independent reviews (physics and conventions; 
 
 **Marks.** ✔ = reproduced or re-read for this report (command run, or the quoted text checked). ○ = from a review, not re-checked. "likely" = a judgement, not a proof.
 
-**Status.** Steps A and B of the proposed order are done in v0.120.1: findings 1–4, 6–10, 12, the example data, and the spec-text list except the "SAE" label of finding 5 and the `pad.mu` lookup in `referencecheck.py`. Still open: 5, 11, 13–26, the validator and schema list of P3. Found while fixing: `loop_solver.py examples/formula_f1_2025_aero.svj.json --station RL` does not close away from zero travel (it did not before either).
+**Status.** Steps A and B of the proposed order are done in v0.120.1: findings 1–4, 6–10, 12, the example data, and the spec-text list except the "SAE" label of finding 5 and the `pad.mu` lookup in `referencecheck.py`. v0.121 settles 15–26. Still open: 5, 11, 13, 14 and the validator and schema list of P3. Found while fixing: `loop_solver.py examples/formula_f1_2025_aero.svj.json --station RL` does not close away from zero travel (it did not before either).
 
 ## P1. Wrong results or broken workflows
 
@@ -38,7 +38,7 @@ Baseline: commit `760f990`. Three independent reviews (physics and conventions; 
 | 21 | In a combination, a trailer's `tire.set_ref` is not qualified and can resolve to the tractor's set. | Qualify and copy tyre sets; say what happens to anti-roll bars. | ○ (reproduced by the review) |
 | 22 | §21 says minor versions are additive, but 0.100 is breaking, 0.109 flips the axes, and the closed version list rejects any newer file. | Version pattern plus warning; `min_reader_version`; state how versions compare. | ✔ enum |
 | 23 | Aero maps: no ride-height reference point, no rule when two maps give `Cd`, several signs and reference lengths missing. | `reference.ride_height_points`; multiply ratios; define signs in ISO. | ○ |
-| 24 | LSD: "torque transferred is at most preload + lock·\|T_in\|" reaches a negative output at lock > 0.5. | Define it as the left/right **difference**. | ○ likely |
+| 24 | LSD: `T_lock` does not say whether it is the difference between the output torques or the torque moved across (a factor of 2). (A negative output is not itself an error: a locked or heavily locking differential can brake one wheel.) | Define it as the left/right **difference** the lock can hold, with equal speeds while it holds. | ○ likely |
 | 25 | Mass: the `mass_bodies_complete` rule in the §7 table counts unsprung mass twice for current files. | Say "legacy files only" in the table and in m₀. | ○ |
 | 26 | Smaller precedence gaps: torsional spring with `reference: wheel` (N/m or Nm/rad); no global table interpolation rule; slip ratio and its radius undefined; order between tyre models; default inflation pressure; regen torque reference point; wheel spin inertia in three places; `suspension` with `wheel_stations` together. | One precedence table and one table rule in §2. | ○ |
 
