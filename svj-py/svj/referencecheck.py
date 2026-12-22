@@ -249,7 +249,7 @@ def _brakes(doc, warnings):
         a = (b.get("caliper") or {}).get("piston_area_total")
         r = (b.get("disc") or {}).get("effective_radius")
         pad = b.get("pad") or {}
-        mu = pad.get("mu", pad.get("mu_cold", 1.0))
+        mu = pad.get("mu_cold", pad.get("mu", 1.0))     # `mu` alone only in files older than the spec's field
         if not (_num(a) and _num(r) and _num(mu)):
             return
         axle = "front" if c[0] >= mid else "rear"

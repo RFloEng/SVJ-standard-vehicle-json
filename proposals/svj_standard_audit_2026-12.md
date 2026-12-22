@@ -4,7 +4,7 @@ Baseline: commit `760f990`. Three independent reviews (physics and conventions; 
 
 **Marks.** ✔ = reproduced or re-read for this report (command run, or the quoted text checked). ○ = from a review, not re-checked. "likely" = a judgement, not a proof.
 
-**Status.** Steps A and B of the proposed order are done in v0.120.1: findings 1–4, 6–10, 12, the example data, and the spec-text list except the "SAE" label of finding 5 and the `pad.mu` lookup in `referencecheck.py`. v0.121 settles 15–26 and v0.122 settles 5, 11, 13 and 14. v0.122.1 settles the validator and schema list of P3. Still open: the spec-text list of P3 and the "SAE" wording that remains in its examples. Found while fixing: `loop_solver.py examples/formula_f1_2025_aero.svj.json --station RL` does not close away from zero travel (it did not before either).
+**Status.** Steps A and B of the proposed order are done in v0.120.1: findings 1–4, 6–10, 12, the example data, and the spec-text list except the "SAE" label of finding 5 and the `pad.mu` lookup in `referencecheck.py`. v0.121 settles 15–26 and v0.122 settles 5, 11, 13 and 14. v0.122.1 settles the validator and schema list of P3; the spec-text list was done in v0.120.1 and the `pad.mu` lookup after v0.122.1. No finding of this audit is open. Found while fixing: `loop_solver.py examples/formula_f1_2025_aero.svj.json --station RL` does not close away from zero travel (it did not before either).
 
 ## P1. Wrong results or broken workflows
 
